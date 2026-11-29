@@ -1,21 +1,13 @@
 import type { ChangeEvent, SubmitEvent } from "react";
 import { useState } from "react";
-import { methods } from "../../../shared/contract.ts";
-import type { RequestFields } from "../RequestContext.tsx";
+import { maxTimeoutMs, methods } from "../../../shared/contract.ts";
+import { emptyFields } from "../fields.ts";
 import { useRequest } from "../RequestContext.tsx";
 import "./RequestForm.css";
 
-const emptyRequest: RequestFields = {
-  method: "GET",
-  url: "",
-  headers: "",
-  body: "",
-};
-
 export default function RequestForm() {
-  const { send } = useRequest();
-  const [fields, setFields] = useState(emptyRequest);
-  const [error, setError] = useState("");
+  const { reply, sending, send, cancel } = useRequest();
+  const [fields, setFields] = useState(emptyFields);
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -26,8 +18,7 @@ export default function RequestForm() {
 
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError("");
-    void send(fields, setError);
+    void send(fields);
   };
 
   return (
@@ -48,7 +39,11 @@ export default function RequestForm() {
           <label>
             <h3>Endpoint</h3>
             <input
-              type="url"
+              type="text"
+              inputMode="url"
+              autoCapitalize="off"
+              autoComplete="off"
+              spellCheck="false"
               name="url"
               value={fields.url}
               onChange={handleChange}
@@ -56,10 +51,13 @@ export default function RequestForm() {
             />
           </label>
           <button>Send</button>
+          <button type="button" aria-disabled={!sending} onClick={cancel}>
+            Cancel
+          </button>
         </div>
-        {error && (
+        {reply?.kind === "failure" && (
           <div className="error" role="alert">
-            {error}
+            {reply.message}
           </div>
         )}
         <label className="block">
@@ -78,6 +76,30 @@ export default function RequestForm() {
             value={fields.headers}
             onChange={handleChange}
             spellCheck="false"
+          />
+        </label>
+        <h3>Options</h3>
+        <label className="block">
+          <input
+            type="checkbox"
+            checked={fields.followRedirects}
+            onChange={e =>
+              setFields(prev => ({ ...prev, followRedirects: e.target.checked }))
+            }
+          />
+          Follow redirects
+        </label>
+        <label className="block">
+          Timeout in seconds{" "}
+          <input
+            type="number"
+            name="timeout"
+            min="0.1"
+            max={maxTimeoutMs / 1000}
+            step="any"
+            value={fields.timeout}
+            onChange={handleChange}
+            required
           />
         </label>
       </form>

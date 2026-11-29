@@ -15,13 +15,13 @@
   },
   "homepage": "https://github.com/sabelyn/http-access#readme",
   "engines": {
-    "node": ">=24"
+    "node": ">=24.5"
   },
   "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "pnpm run \"/^dev:/\"",
     "dev:client": "vite",
-    "dev:server": "node --watch server/index.ts",
+    "dev:server": "node --watch server/index.ts --dev",
     "build": "vite build && tsc -p tsconfig.build.json",
     "start": "node dist/server/index.js",
     "typecheck": "tsc -b",

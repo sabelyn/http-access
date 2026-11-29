@@ -121,7 +121,7 @@ It handles these without extra work:
 - Gzip responses are decompressed.
 - With `redirect: "manual"`, the real status, Location header, and body come back.
 - Bodies work on POST, DELETE, and OPTIONS. Status text and separate Set-Cookie headers are kept.
-- Host, Cookie, Origin, and User-Agent can be set, unlike in a browser.
+- Cookie, Origin, Referer, and User-Agent can be set, unlike in a browser.
 - Refused, DNS, TLS, timeout, and canceled requests can be told apart by error name or cause code.
 
 It needs care with these:
@@ -137,8 +137,10 @@ It can't do these, so the app has to say so:
 - GET and HEAD can't carry a body.
 - URLs with a username and password in them are refused.
 - Some ports are blocked, such as 6000.
-- `Transfer-Encoding` and `Expect` headers are refused, as is a `Content-Length` that doesn't match the body.
-- `Accept-Language` and `Sec-Fetch-Mode` were added to every request, and `Sec-Fetch-Mode` can't be overridden.
+- `Transfer-Encoding`, `Expect`, `Upgrade`, and `Keep-Alive` headers are refused.
+- A custom `Host` is silently ignored, so the app refuses it instead.
+- A `Content-Length` that doesn't match the body isn't always caught, and can break the connection. The app checks it first.
+- `Accept-Language` and `Sec-Fetch-Mode` are added to every request. `Sec-Fetch-Mode` can't be overridden.
 - Repeated response headers other than Set-Cookie are joined with commas.
 - Certificate checks can't be turned off for one request without adding a package. Certificates can be trusted instead: `tls.setDefaultCACertificates` and `NODE_EXTRA_CA_CERTS` both work with `fetch`.
 
@@ -152,7 +154,7 @@ It can't do these, so the app has to say so:
 
 Each is meant to be one sitting or so, and leaves the app working.
 
-### Phase 1: Foundation
+### Phase 1: Foundation (done)
 
 - Work directly on `main`.
 - Move to pnpm, TypeScript, Vite, React 19, and Express 5.
@@ -164,7 +166,7 @@ Each is meant to be one sitting or so, and leaves the app working.
 
 Done when a fresh clone installs, builds, and runs on Node 24 and 26 with a clean `pnpm audit`.
 
-### Phase 2: Request engine
+### Phase 2: Request engine (done)
 
 Contract:
 
@@ -204,7 +206,7 @@ Done when those tests pass.
 - Announce "Sending" only if the request takes longer than about half a second.
 - Focus stays where it was, so nothing interrupts typing.
 - Ctrl+Enter sends from any field.
-- Cancel is an ordinary button, available while a request is running.
+- Cancel is an ordinary button, available while a request is running. (Added in phase 2.)
 - No Escape handling. It keeps doing whatever the browser and screen reader already do with it.
 - Headings contain their labels rather than the other way around, so jumping by heading still works.
 - Errors are tied to their field with `aria-invalid` and `aria-describedby`. These are for things that can't be sent, such as a bad URL or header name.
@@ -212,7 +214,7 @@ Done when those tests pass.
 - Headers are entered as plain `Name: value` lines, with pasted JSON still accepted.
 - Pretty-print JSON by reformatting its tokens rather than parsing it, so numbers, key order, and duplicate keys survive. Show other text as is, and describe binary responses instead of showing them.
 - An empty response says it is empty.
-- Only the latest request may update the response.
+- Only the latest request may update the response. (Done in phase 2, but needs a UI test.)
 
 Done when axe is clean, keyboard-only tests pass, and you've listened through it with your screen reader. Your pass is the one that counts.
 

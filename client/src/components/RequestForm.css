@@ -1,6 +1,6 @@
 #main-request {
 	display: grid;
-	grid-template-columns: 8em auto 8em;
+	grid-template-columns: 8em auto 6em 6em;
 	margin-bottom: 2em;
 }
 #main-request select, #main-request input {

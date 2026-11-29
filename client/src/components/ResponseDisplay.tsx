@@ -1,8 +1,29 @@
+import { useMemo } from "react";
+import type { Reply } from "../../../shared/contract.ts";
+import { formatBody } from "../body.ts";
 import { useRequest } from "../RequestContext.tsx";
 import "./ResponseDisplay.css";
 
+const empty = { status: "", notes: "", body: "", headers: "" };
+
+function display(reply: Reply | null): typeof empty {
+  if (reply?.kind !== "response") {
+    return empty;
+  }
+  const notes = reply.redirected
+    ? [...reply.notes, `Redirected to ${reply.url}`]
+    : reply.notes;
+  return {
+    status: `${reply.status} ${reply.statusText}`.trim(),
+    notes: notes.join(" "),
+    body: formatBody(reply),
+    headers: reply.headers.map(([name, value]) => `${name}: ${value}`).join("\n"),
+  };
+}
+
 export default function ResponseDisplay() {
-  const { response } = useRequest();
+  const { reply } = useRequest();
+  const { status, notes, body, headers } = useMemo(() => display(reply), [reply]);
 
   return (
     <div id="response">
@@ -11,17 +32,18 @@ export default function ResponseDisplay() {
         <h3>Status</h3>
         <input
           type="text"
-          value={response.status}
+          value={status}
           readOnly
           aria-readonly="true"
           aria-live="polite"
           aria-atomic="true"
         />
       </label>
+      <div role="status">{notes}</div>
       <label className="block">
         <h3>Response Body</h3>
         <textarea
-          value={response.body}
+          value={body}
           spellCheck="false"
           readOnly
           aria-readonly="true"
@@ -30,7 +52,7 @@ export default function ResponseDisplay() {
       <label className="block">
         <h3>Response Headers</h3>
         <textarea
-          value={response.headers}
+          value={headers}
           spellCheck="false"
           readOnly
           aria-readonly="true"

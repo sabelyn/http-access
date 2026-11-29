@@ -6,13 +6,13 @@ Most importantly, it is accessible to screen reader users, unlike Postman or Hop
 
 ## Usage
 
-This app is very much a work in progress, but can be used to make JSON GET, POST, PUT, PATCH, and DELETE requests. If you are testing a server/API hosted on the web, this app should work online. 
+This app is very much a work in progress, but can be used to make JSON GET, POST, PUT, PATCH, DELETE, HEAD, and OPTIONS requests. If you are testing a server/API hosted on the web, this app should work online. 
 
 ### Online (Remote Servers/APIs Only)
 
 Visit [HTTP Access](https://http-access.herokuapp.com) to use this app remotely. Simply choose your request method, enter your endpoint and any body and/or header information you might need, and click "Send". The status code/text, response body, and response headers will show up under the "Response" section (on the right if you can see, after the request fields if you can't).
 
-**NOTE:** Remember, the request body/headers must be valid JSON. This app doesn't support anything else at present.
+**NOTE:** Remember, the request headers must be valid JSON. The body is sent exactly as you type it, as JSON unless you set a different Content-Type header.
 
 ### Run Locally (Testing Locally run servers)
 
@@ -40,7 +40,7 @@ You must have Node 24 or newer installed along with [pnpm](https://pnpm.io/insta
 		pnpm build
 		pnpm start
 		
-6. Now you'll have the app running on local port 8000. Open your browser and navigate to <http://localhost:8000/>
+6. Now you'll have the app running on local port 4780. Open your browser and navigate to <http://localhost:4780/>
 
 And that's it! You should be able to test your locally run servers from this local version of the app. From now on, all you'll need to do is navigate to the http-access folder and run `pnpm start` to boot it up.
 
