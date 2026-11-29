@@ -20,7 +20,7 @@ If you need to test a server you're running on your local machine/network, you'l
 
 #### Requirements
 
-You must have a current version of Node installed along with NPM. These instructions also assume you have Git installed, but if not, you can ignore the cloning step and simply download the .zip and extract it.
+You must have Node 24 or newer installed along with [pnpm](https://pnpm.io/installation). These instructions also assume you have Git installed, but if not, you can ignore the cloning step and simply download the .zip and extract it.
 
 #### Install and Run Locally
 
@@ -33,18 +33,16 @@ You must have a current version of Node installed along with NPM. These instruct
 4. Run the following series of commands to install all necessary dependencies (the install bits might take a while):
 		
 		cd http-access
-		npm install
-		cd client
-		npm install
+		pnpm install
 		
-5. Lastly, you'll need to start the server, which will also build the client:
+5. Lastly, you'll need to build the app and start the server:
 		
-		cd ..
-		npm start
+		pnpm build
+		pnpm start
 		
-6. Now you'll have the app running on local port 8000. Open your browser and navigate to <https://localhost:8000/>
+6. Now you'll have the app running on local port 8000. Open your browser and navigate to <http://localhost:8000/>
 
-And that's it! You should be able to test your locally run servers from this local version of the app. From now on, all you'll need to do is navigate to the http-access folder and run `npm start` to boot it up.
+And that's it! You should be able to test your locally run servers from this local version of the app. From now on, all you'll need to do is navigate to the http-access folder and run `pnpm start` to boot it up.
 
 ## But, why?
 

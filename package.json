@@ -1,30 +1,45 @@
 {
   "name": "http-access",
-  "version": "1.0.0",
-  "description": "this is a simple web app meant for testing HTTP operations while developing. It is currently very basic, most useful to students learning HTTP and developing simple CRUD applications.",
-  "main": "server.js",
-  "scripts": {
-		"start" : "node server.js",
-		"heroku-postbuild" : "npm install && cd client && npm install && npm run build",
-	"test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "engines" : {
-	"node" : "12.18.x"
-  },
+  "version": "2.0.0-alpha.0",
+  "private": true,
+  "description": "A simple and accessible app for testing HTTP operations.",
+  "type": "module",
+  "license": "ISC",
+  "author": "Sabelyn",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/PhoenixTilea/http-access.git"
+    "url": "git+https://github.com/sabelyn/http-access.git"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "bugs": {
-    "url": "https://github.com/PhoenixTilea/http-access/issues"
+    "url": "https://github.com/sabelyn/http-access/issues"
   },
-  "homepage": "https://github.com/PhoenixTilea/http-access#readme",
+  "homepage": "https://github.com/sabelyn/http-access#readme",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "dev": "pnpm run \"/^dev:/\"",
+    "dev:client": "vite",
+    "dev:server": "node --watch server/index.ts",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "start": "node dist/server/index.js",
+    "typecheck": "tsc -b",
+    "test": "vitest run"
+  },
   "dependencies": {
-    "axios": "^0.20.0",
-    "express": "^4.17.1",
-    "morgan": "^1.10.0"
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }
