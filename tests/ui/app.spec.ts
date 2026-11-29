@@ -37,6 +37,8 @@ const test = base.extend<{ target: Target; heard: () => Promise<string[]> }>({
         res.writeHead(204).end();
       } else if (path === "/redirect") {
         res.writeHead(302, { location: "/landed" }).end();
+      } else if (path === "/long") {
+        res.end(JSON.stringify({ a: "x".repeat(20000) }));
       } else if (path === "/png") {
         res.setHeader("content-type", "image/png").end("png");
       } else {
@@ -130,7 +132,7 @@ test.describe("announcements", () => {
     const { url, status } = ui(page);
     await url.fill(target.deadUrl);
     await url.press("Enter");
-    await expect(status).toHaveValue(/^Connection refused./);
+    await expect(status).toHaveValue(/^Connection refused by/);
     expect(await heard()).toEqual([await status.inputValue()]);
   });
 
@@ -147,9 +149,9 @@ test.describe("announcements", () => {
     await body.fill("{}");
     await url.press("Enter");
     await expect(status).toHaveValue(/^200 OK/);
-    await expect(status).toHaveAccessibleDescription(/body wasn't sent/);
+    await expect(status).toHaveAccessibleDescription("Body not sent with GET.");
     expect(await heard()).toHaveLength(1);
-    expect((await heard())[0]).toMatch(/^200 OK.*body wasn't sent/);
+    expect((await heard())[0]).toMatch(/^200 OK.*Body not sent/);
   });
 
   test("are cleared afterward, so they aren't read twice", async ({ page }) => {
@@ -211,10 +213,10 @@ test.describe("keyboard", () => {
     await url.fill(`${target.url}/hang`);
     await url.press("Enter");
     await cancel.press("Enter");
-    await expect(status).toHaveValue("The request was canceled.");
+    await expect(status).toHaveValue("Request canceled.");
     await expect(cancel).toBeFocused();
     await expect(cancel).toHaveAttribute("aria-disabled", "true");
-    expect((await heard()).at(-1)).toBe("The request was canceled.");
+    expect((await heard()).at(-1)).toBe("Request canceled.");
   });
 
   test("Tab reaches everything in order", async ({ page }) => {
@@ -261,11 +263,13 @@ test.describe("keyboard", () => {
       await url.fill(next && target.url);
       await url.press("Enter");
       await expect.poll(() => target.closed).toEqual(["/hang"]);
-      await expect(status).toHaveValue(next ? /^200 OK/ : "Enter a URL.");
+      await expect(status).toHaveValue(next ? /^200 OK/ : "");
       await expect(cancel).toHaveAttribute("aria-disabled", "true");
       await page.waitForTimeout(700);
       expect((await heard()).filter(text => text !== "Sending")).toHaveLength(1);
-      expect((await heard()).at(-1)).toBe(await status.inputValue());
+      expect((await heard()).at(-1)).toBe(
+        (await status.inputValue()) || "Enter a URL.",
+      );
     });
   }
 });
@@ -277,11 +281,11 @@ test.describe("fields", () => {
     message: string,
   ][] = [
     ["url", { url: "" }, "Enter a URL."],
-    ["url", { url: "ftp://a" }, "Only http and https"],
-    ["url", { url: "http://127.0.0.1:6000" }, "Port 6000"],
-    ["headers", { headers: "nope" }, "Line 1"],
-    ["headers", { headers: "Expect: x" }, "fetch doesn't support it"],
-    ["timeout", { timeout: "abc" }, "timeout must be"],
+    ["url", { url: "ftp://a" }, "Enter an http or https URL."],
+    ["url", { url: "http://127.0.0.1:6000" }, "Port 6000 is blocked."],
+    ["headers", { headers: "nope" }, "Line 1 should be"],
+    ["headers", { headers: "Expect: x" }, "isn't supported"],
+    ["timeout", { timeout: "abc" }, "Enter a timeout"],
   ];
 
   for (const [field, values, message] of cases) {
@@ -298,6 +302,8 @@ test.describe("fields", () => {
       await expect(control).toHaveAttribute("aria-invalid", "true");
       await expect(control).toHaveAccessibleDescription(new RegExp(message));
       await expect(all.body).toBeFocused();
+      await expect(all.status).toHaveValue("");
+      await expect(all.status).not.toHaveAccessibleDescription(/./);
       expect((await heard()).at(-1)).toContain(message);
       expect(await page.locator("[aria-invalid]").count()).toBe(1);
       await expectNoViolations(page);
@@ -311,37 +317,41 @@ test.describe("fields", () => {
     });
   }
 
-  test("note invalid JSON without blocking it", async ({ page, target }) => {
-    const { method, url, body, headers, status } = ui(page);
+  for (const field of ["url", "headers", "timeout"] as const) {
+    test(`an error in ${field} is heard once when focus is there`, async ({ page, target, heard }) => {
+      const all = ui(page);
+      await all.url.fill(target.url);
+      const control = all[field];
+      await control.fill(field === "url" ? "" : "nope");
+      for (const count of [1, 2]) {
+        await control.press("Control+Enter");
+        await expect.poll(heard).toHaveLength(count);
+        await expect(control).toHaveAttribute("aria-invalid", "true");
+        await expect(control).not.toHaveAccessibleDescription(/./);
+        await expect(page.locator("p.error")).toBeVisible();
+      }
+      await page.keyboard.press("Tab");
+      await expect(control).toHaveAccessibleDescription((await heard())[0] ?? "");
+      await page.keyboard.press("Shift+Tab");
+      await expect(control).toBeFocused();
+      await expect(control).toHaveAccessibleDescription((await heard())[0] ?? "");
+    });
+  }
+
+  test("send invalid JSON without comment", async ({ page, target, heard }) => {
+    const { method, url, body, status } = ui(page);
     await method.selectOption("POST");
     await url.fill(target.url);
     await body.fill("{bad");
-    await expect(body).not.toHaveAccessibleDescription(/valid JSON/);
     await body.press("Control+Enter");
-    await expect(body).toHaveAccessibleDescription(/isn't valid JSON/);
     await expect(status).toHaveValue(/^200 OK/);
-    await body.fill("{}");
-    await body.blur();
-    await expect(body).not.toHaveAccessibleDescription(/valid JSON/);
-    await body.fill("{bad");
-    await body.blur();
-    await expect(body).toHaveAccessibleDescription(/isn't valid JSON/);
+    expect(target.hits).toEqual(["POST / {bad"]);
     await expect(body).not.toHaveAttribute("aria-invalid");
-    await url.press("Enter");
-    await expect(status).toHaveValue(/^200 OK/);
-    await expect
-      .poll(() => target.hits)
-      .toEqual(["POST / {bad", "POST / {bad"]);
-
-    await headers.fill("Content-Type: text/plain");
-    await headers.blur();
-    await expect(body).not.toHaveAccessibleDescription(/valid JSON/);
+    expect(await heard()).toEqual([await status.inputValue()]);
   });
 
-  test("describe their formats", async ({ page }) => {
-    const { body, headers } = ui(page);
-    await expect(body).toHaveAccessibleDescription(/JSON by default/);
-    await expect(headers).toHaveAccessibleDescription(/One per line/);
+  test("have no descriptions unless something is wrong", async ({ page }) => {
+    await expect(page.locator("[aria-describedby]")).toHaveCount(0);
   });
 
   test("keep what was typed after a failure", async ({ page, target }) => {
@@ -377,12 +387,18 @@ test.describe("responses", () => {
   test("say when they're empty", async ({ page, target }) => {
     const { status, responseBody } = await show(page, `${target.url}/empty`);
     await expect(status).toHaveValue(/^204 No Content, empty,/);
-    await expect(responseBody).toHaveValue("The response body is empty.");
+    await expect(responseBody).toHaveValue("Empty response");
   });
 
   test("describe binary data", async ({ page, target }) => {
     const { responseBody } = await show(page, `${target.url}/png`);
-    await expect(responseBody).toHaveValue(/binary.*3 bytes of image\/png/);
+    await expect(responseBody).toHaveValue("Binary data, image/png, 3 bytes");
+  });
+
+  test("wrap long lines", async ({ page, target }) => {
+    const { responseBody } = await show(page, `${target.url}/long`);
+    const sizes = await responseBody.evaluate(e => [e.scrollWidth, e.clientWidth]);
+    expect(sizes[0]).toBeLessThanOrEqual(sizes[1] ?? 0);
   });
 
   test("report redirects, or follow them", async ({ page, target }) => {
@@ -422,6 +438,7 @@ test.describe("structure", () => {
       "H3 Status",
       "H3 Response Body",
       "H3 Response Headers",
+      "H2 Help",
       "H2 Security Notice",
     ]);
     await expect(page.locator("label :is(h1, h2, h3, h4)")).toHaveCount(0);
@@ -432,7 +449,7 @@ test.describe("structure", () => {
     await expect(regions).toHaveCount(1);
     for (const [url, message] of [
       ["", "Enter a URL."],
-      [target.deadUrl, "Connection refused."],
+      [target.deadUrl, "Connection refused by"],
     ] as const) {
       await ui(page).url.fill(url);
       await ui(page).url.press("Enter");
@@ -461,7 +478,7 @@ test.describe("structure", () => {
 
       await all.url.fill(target.deadUrl);
       await all.url.press("Enter");
-      await expect(page.locator("p.error")).toContainText("Connection refused.");
+      await expect(page.locator("p.error")).toContainText("Connection refused by");
       await expectNoViolations(page);
 
       await all.send.hover();

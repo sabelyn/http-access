@@ -44,6 +44,10 @@ You must have Node 24 or newer installed along with [pnpm](https://pnpm.io/insta
 
 And that's it! You should be able to test your locally run servers from this local version of the app. From now on, all you'll need to do is navigate to the http-access folder and run `pnpm start` to boot it up.
 
+#### Self-signed Certificates
+
+HTTP Access trusts the certificates your operating system trusts. To test an HTTPS server with a self-signed certificate, install the certificate in your system's certificate store or set `NODE_EXTRA_CA_CERTS` to its file, then restart HTTP Access.
+
 ## But, why?
 
 Yes, I know Postman already does this and much, much more, and there is currently an open source version of Postman called Hoppschotch that is available on the web. However, I am a blind programmer and have been struggling through my education on the subject of HTTP and full stack JavaScript development because neither of these apps are very friendly to screen readers. Yes, I could try contributing to Hoppscotch, and I still might, but for now, making a very basic app was a much simpler solution for me than trying to sift through someone else's code. I really hope this helps people like myself, and I also hope to expand, improve, and create an application version that doesn't require so many steps to install.

@@ -9,7 +9,7 @@ requestRouter.post("/", async (req, res) => {
   if (!request) {
     res
       .status(400)
-      .send(failure("rejected", "The app sent a request the server can't read."));
+      .send(failure("rejected", "Invalid request."));
     return;
   }
 

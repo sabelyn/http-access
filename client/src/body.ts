@@ -8,12 +8,12 @@ const binaryType = /^(image|audio|video|font)\/|\/(pdf|zip|gzip)\b/i;
 
 export function describeBody(reply: ResponseReply): string {
   if (reply.size === 0) {
-    return "The response body is empty.";
+    return "Empty response";
   }
   const text = decode(reply);
   if (text === null) {
     const type = reply.contentType ?? "unknown type";
-    return `The response body is binary, so it isn't shown. It is ${formatSize(reply.size)} of ${type}.`;
+    return `Binary data, ${type}, ${formatSize(reply.size)}`;
   }
   return formatJson(text) ?? text;
 }

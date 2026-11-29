@@ -19,7 +19,7 @@ export default async function sendRequest(
   if (refused) {
     return failure(
       "invalid-header",
-      `The ${refused} header can't be sent, because fetch doesn't support it.`,
+      `The ${refused} header isn't supported.`,
       "headers",
     );
   }
@@ -27,12 +27,12 @@ export default async function sendRequest(
   if (host !== null && host.toLowerCase() !== new URL(url).host) {
     return failure(
       "invalid-header",
-      "The Host header can't be changed, because fetch always takes it from the URL.",
+      "The Host header must match the URL.",
       "headers",
     );
   }
   if (headers.has("sec-fetch-mode")) {
-    notes.push("The Sec-Fetch-Mode header was replaced, because fetch sets it.");
+    notes.push("Sec-Fetch-Mode was replaced.");
   }
   if (!headers.has("user-agent")) {
     headers.set("user-agent", "http-access");
@@ -52,7 +52,7 @@ export default async function sendRequest(
     const { bytes, truncated } = await readBody(response);
     if (truncated) {
       notes.push(
-        `The response is larger than ${maxResponseBytes / MEGABYTE} MB, so only the first ${maxResponseBytes / MEGABYTE} MB is included.`,
+        `Only the first ${maxResponseBytes / MEGABYTE} MB is shown.`,
       );
     }
 
@@ -72,12 +72,12 @@ export default async function sendRequest(
     };
   } catch (err) {
     if (canceled.aborted) {
-      return failure("canceled", "The request was canceled.");
+      return failure("canceled", "Request canceled.");
     }
     if (timedOut.aborted) {
       return failure(
         "timeout",
-        `No complete response within ${request.timeoutMs / 1000} seconds.`,
+        `Timed out after ${request.timeoutMs / 1000} seconds.`,
       );
     }
     return describeFetchError(err, url);

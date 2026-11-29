@@ -1,7 +1,7 @@
 const maxDepth = 200;
 const indent = "  ";
 
-export function isJson(text: string): boolean {
+function isJson(text: string): boolean {
   try {
     JSON.parse(text);
     return true;

@@ -8,8 +8,9 @@ export default function ResponseDisplay() {
   const { reply, phase } = useRequest();
   const response = reply?.kind === "response" ? reply : null;
   const body = useMemo(() => response && describeBody(response), [response]);
-  const notes = reply ? notesFor(reply) : [];
-  const status = reply ? summarize(reply) : phase === "slow" ? "Sending" : "";
+  const result = reply?.kind === "failure" && reply.field ? null : reply;
+  const notes = result ? notesFor(result) : [];
+  const status = result ? summarize(result) : phase === "slow" ? "Sending" : "";
   const headers = response?.headers.map(([name, value]) => `${name}: ${value}`);
 
   return (

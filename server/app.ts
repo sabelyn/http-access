@@ -15,19 +15,19 @@ const handleError: ErrorRequestHandler = (err, _req, res, _next) => {
     res
       .status(413)
       .send(
-        failure("too-large", `The request is larger than the ${limit} limit.`),
+        failure("too-large", `The request is over ${limit}.`),
       );
   } else if (err.status >= 400 && err.status < 500) {
     res
       .status(err.status)
       .send(
-        failure("rejected", "The app sent a request the server can't read."),
+        failure("rejected", "Invalid request."),
       );
   } else {
     console.error(err);
     res
       .status(500)
-      .send(failure("rejected", "Something went wrong in HTTP Access."));
+      .send(failure("rejected", "Something went wrong."));
   }
 };
 

@@ -19,38 +19,38 @@ export function describeFetchError(err: unknown, url: string): FailureReply {
   if (code.startsWith("ERR_SSL_") || code.startsWith("ERR_TLS_")) {
     return failure(
       "tls",
-      `Couldn't set up a secure connection to ${host}. If the server doesn't use HTTPS, try http:// instead.`,
+      `Couldn't connect securely to ${host}.`,
     );
   }
   if (name === "HTTPParserError" || code.startsWith("HPE_")) {
-    return failure("bad-response", `${host} didn't reply with valid HTTP.`);
+    return failure("bad-response", `Invalid HTTP response from ${host}.`);
   }
   if (code.startsWith("Z_") || code.startsWith("ERR__ERROR_")) {
     return failure(
       "bad-response",
-      "The response couldn't be decompressed. Its Content-Encoding header may be wrong.",
+      "Couldn't decompress the response.",
     );
   }
   if (message === "bad port") {
     return failure(
       "blocked-port",
-      `Port ${port} can't be used, because it is on the list of ports that fetch blocks.`,
+      `Port ${port} is blocked.`,
       "url",
     );
   }
   if (message === "redirect count exceeded") {
-    return failure("redirects", "The server redirected too many times.");
+    return failure("redirects", "Too many redirects.");
   }
 
   switch (code) {
     case "ECONNREFUSED":
       return failure(
         "refused",
-        `Connection refused. Nothing is accepting connections at ${host}.`,
+        `Connection refused by ${host}.`,
       );
     case "ENOTFOUND":
     case "EAI_AGAIN":
-      return failure("dns", `Couldn't find a server named ${hostname}.`);
+      return failure("dns", `Couldn't find ${hostname}.`);
     case "EHOSTUNREACH":
     case "ENETUNREACH":
       return failure("unreachable", `Couldn't reach ${host}.`);
@@ -58,13 +58,13 @@ export function describeFetchError(err: unknown, url: string): FailureReply {
     case "UND_ERR_CONNECT_TIMEOUT":
     case "UND_ERR_HEADERS_TIMEOUT":
     case "UND_ERR_BODY_TIMEOUT":
-      return failure("timeout", `${host} took too long to answer.`);
+      return failure("timeout", `Connection to ${host} timed out.`);
     case "ECONNRESET":
     case "EPIPE":
     case "UND_ERR_SOCKET":
       return failure(
         "closed",
-        `${host} closed the connection before the response was finished.`,
+        `Connection closed by ${host}.`,
       );
     case "UND_ERR_HEADERS_OVERFLOW":
       return failure("bad-response", "The response headers are too large.");
@@ -73,11 +73,11 @@ export function describeFetchError(err: unknown, url: string): FailureReply {
     case "UND_ERR_REQ_CONTENT_LENGTH_MISMATCH":
       return failure(
         "invalid-header",
-        `One of the headers can't be sent: ${message}.`,
+        `Invalid header: ${message}.`,
         "headers",
       );
     default:
-      return failure("network", `The request failed: ${message || code}.`);
+      return failure("network", `Request failed: ${message || code}.`);
   }
 }
 
@@ -88,8 +88,8 @@ function describeCertificateError(code: string, host: string): string {
     case "CERT_NOT_YET_VALID":
       return `The certificate for ${host} isn't valid yet.`;
     case "ERR_TLS_CERT_ALTNAME_INVALID":
-      return `The certificate for ${host} was issued for a different name.`;
+      return `The certificate for ${host} is for a different name.`;
     default:
-      return `The certificate for ${host} isn't trusted. Install it in your operating system's certificate store, or set NODE_EXTRA_CA_CERTS to its file, then restart HTTP Access.`;
+      return `The certificate for ${host} isn't trusted.`;
   }
 }

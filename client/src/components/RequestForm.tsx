@@ -2,14 +2,14 @@ import type { ChangeEvent, SubmitEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import type { RequestField } from "../../../shared/contract.ts";
 import { methods } from "../../../shared/contract.ts";
-import { bodyNote, emptyFields } from "../fields.ts";
+import { emptyFields } from "../fields.ts";
 import { useRequest } from "../RequestContext.tsx";
 import "./RequestForm.css";
 
 export default function RequestForm() {
   const { reply, phase, send, cancel } = useRequest();
   const [fields, setFields] = useState(emptyFields);
-  const [note, setNote] = useState("");
+  const [submittedFrom, setSubmittedFrom] = useState("");
   const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -33,19 +33,17 @@ export default function RequestForm() {
     setFields(prev => ({ ...prev, [name]: value }));
   };
 
-  const updateNote = () => setNote(bodyNote(fields));
-
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    updateNote();
+    setSubmittedFrom(document.activeElement?.id ?? "");
     void send(fields);
   };
 
   const failed = reply?.kind === "failure" ? reply : null;
   const errorId = (field: RequestField) => `${field}-error`;
-  const fieldProps = (field: RequestField, ...descriptions: string[]) => {
+  const fieldProps = (field: RequestField) => {
     const invalid = failed?.field === field;
-    const ids = invalid ? [errorId(field), ...descriptions] : descriptions;
+    const described = invalid && submittedFrom !== field;
     return {
       id: field,
       name: field,
@@ -55,7 +53,7 @@ export default function RequestForm() {
       autoCapitalize: "off",
       autoComplete: "off",
       "aria-invalid": invalid || undefined,
-      "aria-describedby": ids.join(" ") || undefined,
+      "aria-describedby": described ? errorId(field) : undefined,
     };
   };
   const fieldError = (field: RequestField) =>
@@ -68,7 +66,7 @@ export default function RequestForm() {
   return (
     <div id="request">
       <h2>Request</h2>
-      <form ref={form} onSubmit={handleSubmit} onBlur={updateNote}>
+      <form ref={form} onSubmit={handleSubmit} onBlur={() => setSubmittedFrom("")}>
         <div id="main-request">
           <div>
             <h3>
@@ -112,18 +110,13 @@ export default function RequestForm() {
         <h3>
           <label htmlFor="body">Request Body</label>
         </h3>
-        <textarea
-          {...fieldProps("body", ...(note ? ["body-note"] : []), "body-hint")}
-        />
+        <textarea {...fieldProps("body")} />
         {fieldError("body")}
-        {note && <p id="body-note">{note}</p>}
-        <p id="body-hint">Sent as typed, as JSON by default.</p>
         <h3>
           <label htmlFor="headers">Request Headers</label>
         </h3>
-        <textarea {...fieldProps("headers", "headers-hint")} />
+        <textarea {...fieldProps("headers")} />
         {fieldError("headers")}
-        <p id="headers-hint">One per line, as Name: value.</p>
         <h3>Options</h3>
         <p>
           <input

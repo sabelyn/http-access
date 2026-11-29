@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { describeBody } from "../client/src/body.ts";
-import { bodyNote, emptyFields, toRequest } from "../client/src/fields.ts";
+import { emptyFields, toRequest } from "../client/src/fields.ts";
 import {
   formatDuration,
   formatSize,
@@ -96,9 +96,9 @@ describe("parseHeaders", () => {
     ["nope", "Line 1"],
     ["a: 1\n\nnope", "Line 3"],
     [": value", "Line 1"],
-    ["{bad", "aren't valid JSON"],
-    ['{"a":{}}', "a header"],
-    ['{"a":null}', "a header"],
+    ["{bad", "Invalid JSON"],
+    ['{"a":{}}', "for a."],
+    ['{"a":null}', "for a."],
   ])("explains what is wrong with %j", (text, expected) => {
     const result = parseHeaders(text);
     expect(result).toMatchObject({ kind: "failure", field: "headers" });
@@ -108,7 +108,7 @@ describe("parseHeaders", () => {
 
 describe("describeBody", () => {
   test("says when the body is empty", () => {
-    expect(describeBody(makeReply(""))).toBe("The response body is empty.");
+    expect(describeBody(makeReply(""))).toBe("Empty response");
   });
 
   test.each(["0", "false", "null", '""'])("shows %s", text => {
@@ -140,13 +140,13 @@ describe("describeBody", () => {
     [new Uint8Array([65, 0, 66]), "application/octet-stream"],
   ])("describes binary data", (bytes, type) => {
     const text = describeBody(makeReply(bytes, type));
-    expect(text).toContain("is binary");
+    expect(text).toContain("Binary data");
     expect(text).toContain(type);
   });
 
   test("describes binary data of unknown type", () => {
     const text = describeBody(makeReply(new Uint8Array([0xff])));
-    expect(text).toContain("1 byte of unknown type");
+    expect(text).toContain("unknown type, 1 byte");
   });
 
   test("uses the charset", () => {
@@ -215,34 +215,16 @@ describe("summaries", () => {
     expect(summarize(reply)).toBe(expected);
   });
 
+  test("long URLs are cut short", () => {
+    const headers: ResponseReply["headers"] = [["location", "/" + "x".repeat(5000)]];
+    expect(summarize(makeReply("", null, { status: 302, headers })).length).toBeLessThan(300);
+    const reply = makeReply("", null, { redirected: true, url: "x".repeat(5000) });
+    expect(notesFor(reply)[0]?.length).toBeLessThan(300);
+  });
+
   test("notes say where a followed redirect ended up", () => {
     const reply = makeReply("", null, { redirected: true, notes: ["A."] });
     expect(notesFor(reply)).toEqual(["A.", "Redirected to http://localhost/."]);
-  });
-});
-
-describe("bodyNote", () => {
-  const note = (fields: Partial<typeof emptyFields>) =>
-    bodyNote({ ...emptyFields, method: "POST", body: "{bad", ...fields });
-
-  test.each([
-    {},
-    { headers: "Content-Type: application/json; charset=utf-8" },
-    { headers: "content-type: application/ld+json" },
-    { headers: '{"Content-Type":"application/json"}' },
-    { headers: "nope" },
-  ])("warns about invalid JSON: %j", fields => {
-    expect(note(fields)).toContain("isn't valid JSON");
-  });
-
-  test.each([
-    { body: "" },
-    { body: "{}" },
-    { method: "GET" as const },
-    { method: "HEAD" as const },
-    { headers: "Content-Type: text/plain" },
-  ])("stays quiet when it doesn't matter: %j", fields => {
-    expect(note(fields)).toBe("");
   });
 });
 

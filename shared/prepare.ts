@@ -28,7 +28,7 @@ export function prepare(request: SendRequest): PreparedRequest | FailureReply {
   if (!(timeoutMs >= 1 && timeoutMs <= maxTimeoutMs)) {
     return failure(
       "invalid-timeout",
-      `The timeout must be more than 0 and no more than ${maxTimeoutMs / 1000} seconds.`,
+      `Enter a timeout up to ${maxTimeoutMs / 1000} seconds.`,
       "timeout",
     );
   }
@@ -37,7 +37,7 @@ export function prepare(request: SendRequest): PreparedRequest | FailureReply {
   const canHaveBody = method !== "GET" && method !== "HEAD";
   if (!canHaveBody && request.body) {
     notes.push(
-      `The body wasn't sent, because ${method} requests can't have one here.`,
+      `Body not sent with ${method}.`,
     );
   }
 
@@ -48,7 +48,7 @@ export function prepare(request: SendRequest): PreparedRequest | FailureReply {
   if (body && body.length > maxRequestBytes) {
     return failure(
       "too-large",
-      `The body is larger than the ${maxRequestBytes / MEGABYTE} MB limit.`,
+      `The body is over ${maxRequestBytes / MEGABYTE} MB.`,
       "body",
     );
   }
@@ -77,13 +77,13 @@ export function normalizeUrl(input: string): Result<string> {
     return invalid("Enter a URL.");
   }
   if (text.startsWith("/")) {
-    return invalid("The URL needs a host, such as localhost:3000.");
+    return invalid("Enter a full URL.");
   }
 
   const scheme = /^([a-z][a-z0-9+.-]*):(?:\/\/|(?!\d))/i.exec(text)?.[1];
   if (scheme && !/^https?$/i.test(scheme)) {
     return invalid(
-      `Only http and https URLs can be sent. This one starts with "${scheme}:".`,
+      "Enter an http or https URL.",
     );
   }
 
@@ -91,11 +91,11 @@ export function normalizeUrl(input: string): Result<string> {
   try {
     url = new URL(scheme ? text : `http://${text}`);
   } catch {
-    return invalid("That isn't a valid URL.");
+    return invalid("Invalid URL.");
   }
   if (url.username || url.password) {
     return invalid(
-      "URLs can't include a username or password. Use an Authorization header instead.",
+      "Remove the username and password from the URL.",
     );
   }
   return ok(url.href);
@@ -110,13 +110,13 @@ function buildHeaders(list: HeaderList, bodyLength: number): Result<Headers> {
     try {
       new Headers().append(name, "");
     } catch {
-      return invalid(`"${name}" isn't a valid header name.`);
+      return invalid(`Invalid header name: ${name}`);
     }
     try {
       headers.append(name, value);
     } catch {
       return invalid(
-        `The value of the ${name} header has characters that headers can't contain.`,
+        `Invalid value for ${name}.`,
       );
     }
   }
@@ -124,7 +124,7 @@ function buildHeaders(list: HeaderList, bodyLength: number): Result<Headers> {
   const contentLength = headers.get("content-length");
   if (contentLength !== null && contentLength !== String(bodyLength)) {
     return invalid(
-      `The Content-Length header is ${contentLength}, but the body is ${bodyLength} bytes. You can leave it out to have it filled in.`,
+      `Content-Length should be ${bodyLength}.`,
     );
   }
   return ok(headers);

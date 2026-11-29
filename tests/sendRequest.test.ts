@@ -139,7 +139,7 @@ describe("bodies", () => {
     async method => {
       const { notes } = await sendOk({ method, body: "{}" });
       expect(notes).toHaveLength(1);
-      expect(notes[0]).toContain("body wasn't sent");
+      expect(notes[0]).toContain("Body not sent");
     },
   );
 
@@ -240,7 +240,7 @@ describe("request headers", () => {
     "says that fetch doesn't support %s",
     async name => {
       const { message } = await sendBad({ headers: [[name, "x"]] });
-      expect(message).toContain("fetch doesn't support it");
+      expect(message).toContain("isn't supported");
     },
   );
 
@@ -441,14 +441,13 @@ describe("failures", () => {
     onTestFinished(() => void tls.close());
     const reply = await sendBad({ url: `https://localhost:${port}` });
     expect(reply.reason).toBe("tls");
-    expect(reply.message).toContain("NODE_EXTRA_CA_CERTS");
-    expect(reply.message).toContain("certificate store");
+    expect(reply.message).toContain("isn't trusted");
   });
 
   test("report HTTPS to a server that only speaks HTTP", async () => {
     const reply = await sendBad({ url: base.replace("http:", "https:") });
     expect(reply.reason).toBe("tls");
-    expect(reply.message).toContain("http://");
+    expect(reply.message).toContain("connect securely");
   });
 });
 

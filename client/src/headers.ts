@@ -18,7 +18,7 @@ function parseLines(text: string): HeaderList | FailureReply {
     const name = line.slice(0, colon).trim();
     if (colon < 0 || !name) {
       return invalid(
-        `Line ${index + 1} of the headers should be a name, a colon, and a value.`,
+        `Line ${index + 1} should be Name: value.`,
       );
     }
     headers.push([name, line.slice(colon + 1).trim()]);
@@ -31,13 +31,13 @@ function parseJson(text: string): HeaderList | FailureReply {
   try {
     value = JSON.parse(text);
   } catch {
-    return invalid("The headers start like JSON, but aren't valid JSON.");
+    return invalid("Invalid JSON.");
   }
 
   const headers: HeaderList = [];
   for (const [name, item] of Object.entries(value)) {
     if (!["string", "number", "boolean"].includes(typeof item)) {
-      return invalid(`The value of the ${name} header must be text.`);
+      return invalid(`Invalid value for ${name}.`);
     }
     headers.push([name, String(item)]);
   }

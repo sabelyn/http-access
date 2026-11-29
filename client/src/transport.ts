@@ -17,10 +17,10 @@ export const sendThroughServer: Transport = async (request, signal) => {
     return (await result.json()) as Reply;
   } catch {
     return signal.aborted
-      ? failure("canceled", "The request was canceled.")
+      ? failure("canceled", "Request canceled.")
       : failure(
           "app-unavailable",
-          "Couldn't reach HTTP Access itself. Check that it is still running.",
+          "HTTP Access isn't running.",
         );
   }
 };
