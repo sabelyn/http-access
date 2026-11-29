@@ -1,63 +1,55 @@
 import { useMemo } from "react";
-import type { Reply } from "../../../shared/contract.ts";
-import { formatBody } from "../body.ts";
+import { describeBody } from "../body.ts";
+import { notesFor, summarize } from "../format.ts";
 import { useRequest } from "../RequestContext.tsx";
 import "./ResponseDisplay.css";
 
-const empty = { status: "", notes: "", body: "", headers: "" };
-
-function display(reply: Reply | null): typeof empty {
-  if (reply?.kind !== "response") {
-    return empty;
-  }
-  const notes = reply.redirected
-    ? [...reply.notes, `Redirected to ${reply.url}`]
-    : reply.notes;
-  return {
-    status: `${reply.status} ${reply.statusText}`.trim(),
-    notes: notes.join(" "),
-    body: formatBody(reply),
-    headers: reply.headers.map(([name, value]) => `${name}: ${value}`).join("\n"),
-  };
-}
-
 export default function ResponseDisplay() {
-  const { reply } = useRequest();
-  const { status, notes, body, headers } = useMemo(() => display(reply), [reply]);
+  const { reply, phase } = useRequest();
+  const response = reply?.kind === "response" ? reply : null;
+  const body = useMemo(() => response && describeBody(response), [response]);
+  const notes = reply ? notesFor(reply) : [];
+  const status = reply ? summarize(reply) : phase === "slow" ? "Sending" : "";
+  const headers = response?.headers.map(([name, value]) => `${name}: ${value}`);
 
   return (
     <div id="response">
       <h2>Response</h2>
-      <label id="status">
-        <h3>Status</h3>
-        <input
-          type="text"
-          value={status}
-          readOnly
-          aria-readonly="true"
-          aria-live="polite"
-          aria-atomic="true"
-        />
-      </label>
-      <div role="status">{notes}</div>
-      <label className="block">
-        <h3>Response Body</h3>
-        <textarea
-          value={body}
-          spellCheck="false"
-          readOnly
-          aria-readonly="true"
-        />
-      </label>
-      <label className="block">
-        <h3>Response Headers</h3>
-        <textarea
-          value={headers}
-          spellCheck="false"
-          readOnly
-          aria-readonly="true"
-        />
-      </label>
+      <h3>
+        <label htmlFor="status">Status</label>
+      </h3>
+      <input
+        id="status"
+        type="text"
+        value={status}
+        readOnly
+        aria-describedby={notes.length > 0 ? "status-notes" : undefined}
+      />
+      {notes.length > 0 && (
+        <div id="status-notes">
+          {notes.map(note => (
+            <p key={note}>{note}</p>
+          ))}
+        </div>
+      )}
+      <h3>
+        <label htmlFor="response-body">Response Body</label>
+      </h3>
+      <textarea
+        id="response-body"
+        value={body ?? ""}
+        spellCheck="false"
+        readOnly
+      />
+      <h3>
+        <label htmlFor="response-headers">Response Headers</label>
+      </h3>
+      <textarea
+        id="response-headers"
+        value={headers?.join("\n") ?? ""}
+        spellCheck="false"
+        readOnly
+      />
     </div>
   );
 }

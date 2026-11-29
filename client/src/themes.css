@@ -16,6 +16,7 @@
 }
 .dark-theme button {
 	background-color: #111111;
+	color: #eeeeee;
 }
 .dark-theme button:hover {
 	background-color: #333333;
@@ -39,7 +40,7 @@
 .light-theme button {
 	background-color: #eeeeee;
 }
-.dark-theme button:hover {
+.light-theme button:hover {
 	background-color: #aaaaaa;
 }
 
@@ -61,6 +62,7 @@
 }
 .hc-dark-theme button {
 	background-color: darkgreen;
+	color: white;
 }
 .hc-dark-theme button:hover {
 	background-color: black;

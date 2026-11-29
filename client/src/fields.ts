@@ -1,10 +1,12 @@
 import type {
   FailureReply,
-  HeaderList,
   Method,
   SendRequest,
 } from "../../shared/contract.ts";
-import { defaultTimeoutMs, failure } from "../../shared/contract.ts";
+import { defaultTimeoutMs } from "../../shared/contract.ts";
+import { prepare } from "../../shared/prepare.ts";
+import { parseHeaders } from "./headers.ts";
+import { isJson } from "./json.ts";
 
 export interface RequestFields {
   method: Method;
@@ -26,35 +28,28 @@ export const emptyFields: RequestFields = {
 
 export function toRequest(fields: RequestFields): SendRequest | FailureReply {
   const headers = parseHeaders(fields.headers);
-  if (!headers) {
-    return failure(
-      "invalid-header",
-      "The request headers must be a JSON object, with text or numbers as values.",
-      "headers",
-    );
+  if ("kind" in headers) {
+    return headers;
   }
   const { method, url, body, followRedirects, timeout } = fields;
   const timeoutMs = Number(timeout) * 1000;
-  return { method, url, headers, body, followRedirects, timeoutMs };
+  const request = { method, url, headers, body, followRedirects, timeoutMs };
+  const prepared = prepare(request);
+  return prepared.kind === "failure" ? prepared : request;
 }
 
-function parseHeaders(text: string): HeaderList | null {
-  if (!text.trim()) {
-    return [];
+export function bodyNote({ method, headers, body }: RequestFields): string {
+  if (!body || method === "GET" || method === "HEAD" || isJson(body)) {
+    return "";
   }
-  let value: unknown;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return null;
-  }
-
-  const entries = Object.entries(value);
-  const valid = entries.every(([, v]) =>
-    ["string", "number", "boolean"].includes(typeof v),
-  );
-  return valid ? entries.map(([name, v]) => [name, String(v)]) : null;
+  const list = parseHeaders(headers);
+  const contentType =
+    "kind" in list
+      ? undefined
+      : list.find(([name]) => name.toLowerCase() === "content-type")?.[1];
+  const sentAsJson =
+    contentType === undefined || /[/+]json\b/i.test(contentType);
+  return sentAsJson
+    ? "The body isn't valid JSON. It will still be sent as typed."
+    : "";
 }

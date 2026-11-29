@@ -9,19 +9,20 @@ interface Props {
 export default function ThemeForm({ theme, changeTheme }: Props) {
   return (
     <form>
-      <label>
-        <h3>Select Theme</h3>
-        <select
-          value={theme}
-          onChange={e => changeTheme(e.target.value as ThemeName)}
-        >
-          {themes.map(t => (
-            <option key={t.className} value={t.className}>
-              {t.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <h2>
+        <label htmlFor="theme">Select Theme</label>
+      </h2>
+      <select
+        id="theme"
+        value={theme}
+        onChange={e => changeTheme(e.target.value as ThemeName)}
+      >
+        {themes.map(t => (
+          <option key={t.className} value={t.className}>
+            {t.name}
+          </option>
+        ))}
+      </select>
     </form>
   );
 }

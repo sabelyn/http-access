@@ -8,7 +8,7 @@ Written November 28, 2026, from `master` at `f44769e`. Revised the same day with
 - Installed and built a scratch copy on Node 24.16, then ran it against a small local test API.
 - Checked the UI in Chromium, including its accessibility tree.
 - For the revision, ran the old server again and tested built-in `fetch` on Node 24.16 against local test servers.
-- Not checked: how it sounds in a real screen reader, Firefox or Safari, and whether other REST clients are still inaccessible.
+- Not checked: how it sounds in a real screen reader, Safari, and whether other REST clients are still inaccessible.
 
 Items marked "by reading" were not run.
 
@@ -200,7 +200,7 @@ Test every item under "Requests that are sent wrong" and "Security", and each `f
 
 Done when those tests pass.
 
-### Phase 3: Screen reader experience
+### Phase 3: Screen reader experience (built, waiting on a listening pass with NVDA and Firefox)
 
 - A live region that announces a short result, such as "200 OK, 1.2 KB, 85 milliseconds", or the reason for a failure.
 - Announce "Sending" only if the request takes longer than about half a second.
@@ -221,7 +221,7 @@ Done when axe is clean, keyboard-only tests pass, and you've listened through it
 ### Phase 4: Look
 
 - Rebuild the layout: side by side on wide screens, stacked on small ones, and no sideways scrolling at 320 pixels.
-- Rebuild the four themes on CSS variables, checked for contrast by tests.
+- Rebuild the four themes on CSS variables, checked for contrast by tests. (Contrast for text and Send was fixed in phase 3, and axe checks it. The rebuild is still to do.)
 - Follow the system's dark and contrast settings by default, and remember a manual choice.
 - Support Windows high contrast mode.
 - Share some of the portfolio's style without copying it.

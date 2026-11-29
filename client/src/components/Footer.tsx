@@ -9,7 +9,7 @@ export default function Footer() {
         </a>
         .
       </p>
-      <h4>Security Notice</h4>
+      <h2>Security Notice</h2>
       <p>
         HTTP Access neither tracks nor stores data from requests or responses.
         That said, it is always best when accessing external API endpoints to

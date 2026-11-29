@@ -12,7 +12,7 @@ This app is very much a work in progress, but can be used to make JSON GET, POST
 
 Visit [HTTP Access](https://http-access.herokuapp.com) to use this app remotely. Simply choose your request method, enter your endpoint and any body and/or header information you might need, and click "Send". The status code/text, response body, and response headers will show up under the "Response" section (on the right if you can see, after the request fields if you can't).
 
-**NOTE:** Remember, the request headers must be valid JSON. The body is sent exactly as you type it, as JSON unless you set a different Content-Type header.
+**NOTE:** Remember, request headers go one per line, as `Name: value`, or as a JSON object. The body is sent exactly as you type it, as JSON unless you set a different Content-Type header.
 
 ### Run Locally (Testing Locally run servers)
 

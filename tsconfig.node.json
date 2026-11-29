@@ -8,5 +8,6 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["server", "shared", "tests", "vite.config.ts"]
+  "include": ["server", "shared", "tests", "vite.config.ts"],
+  "exclude": ["tests/ui", "tests/client.test.ts"]
 }

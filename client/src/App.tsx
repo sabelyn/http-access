@@ -18,7 +18,7 @@ export default function App() {
             <h1>HTTP Access</h1>
             <em>A simple and accessible REST client</em>
           </div>
-          <div role="complementary">
+          <div>
             <ThemeForm theme={theme} changeTheme={setTheme} />
           </div>
         </header>
