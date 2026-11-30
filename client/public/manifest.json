@@ -3,6 +3,7 @@
   "name": "HTTP Access",
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#eeeeee",
-  "background_color": "#222222"
+  "theme_color": "#18181b",
+  "background_color": "#18181b",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

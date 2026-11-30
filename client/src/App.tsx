@@ -1,28 +1,22 @@
-import { useState } from "react";
+import styles from "./App.module.css";
 import { RequestProvider } from "./RequestContext.tsx";
 import Footer from "./components/Footer.tsx";
 import RequestForm from "./components/RequestForm.tsx";
 import ResponseDisplay from "./components/ResponseDisplay.tsx";
 import ThemeForm from "./components/ThemeForm.tsx";
-import type { ThemeName } from "./themes.ts";
-import "./themes.css";
 
 export default function App() {
-  const [theme, setTheme] = useState<ThemeName>("dark-theme");
-
   return (
     <RequestProvider>
-      <div id="app" className={theme}>
-        <header>
+      <div className={styles.page}>
+        <header className={styles.header}>
           <div>
-            <h1>HTTP Access</h1>
-            <em>A simple and accessible REST client</em>
+            <h1 className={styles.title}>HTTP Access</h1>
+            <p className={styles.tagline}>A simple and accessible REST client</p>
           </div>
-          <div>
-            <ThemeForm theme={theme} changeTheme={setTheme} />
-          </div>
+          <ThemeForm />
         </header>
-        <main>
+        <main className={styles.main}>
           <RequestForm />
           <ResponseDisplay />
         </main>

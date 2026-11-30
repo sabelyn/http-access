@@ -1,0 +1,31 @@
+.footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.75rem;
+  max-width: 42rem;
+}
+
+.section > h2 {
+  font-size: 1.25rem;
+}
+
+.list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+@media (min-width: 60em) {
+  .footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+}

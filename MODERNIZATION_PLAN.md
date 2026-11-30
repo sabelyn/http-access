@@ -200,7 +200,7 @@ Test every item under "Requests that are sent wrong" and "Security", and each `f
 
 Done when those tests pass.
 
-### Phase 3: Screen reader experience (done with NVDA and Firefox, except listening to the new header fields)
+### Phase 3: Screen reader experience (done with NVDA and Firefox)
 
 - A live region that announces a short result, such as "200 OK, 1.2 KB, 85 milliseconds", or the reason for a failure.
 - Announce "Sending" only if the request takes longer than about half a second.
@@ -221,13 +221,14 @@ Done when those tests pass.
 
 Done when axe is clean, keyboard-only tests pass, and you've listened through it with your screen reader. Your pass is the one that counts.
 
-### Phase 4: Look
+### Phase 4: Look (done, except trying it in Windows high contrast)
 
 - Rebuild the layout: side by side on wide screens, stacked on small ones, and no sideways scrolling at 320 pixels.
-- Rebuild the four themes on CSS variables, checked for contrast by tests. (Contrast for text and Send was fixed in phase 3, and axe checks it. The rebuild is still to do.)
-- Follow the system's dark and contrast settings by default, and remember a manual choice.
+- Rebuild the four themes on CSS variables, checked for contrast by tests. These cover text, borders, focus outlines, and hover colors, which axe only partly does.
+- Follow the system's dark and contrast settings by default ("Match System"), and remember a manual choice.
 - Support Windows high contrast mode.
-- Share some of the portfolio's style without copying it.
+- Share some of the portfolio's style without copying it: its charcoal, garnet, font, and corners, but not its gothic headings or castle.
+- Focus outlines always show, even after a click, since NVDA's browse mode clicks buttons.
 
 Done when every theme meets WCAG AA for text and controls, and AAA for text in the high contrast pair.
 
@@ -235,6 +236,7 @@ Done when every theme meets WCAG AA for text and controls, and AAA for text in t
 
 - The `npx` command, with the server compiled to JavaScript. `http-access` returned 404 on npm on November 28, 2026, so the name looks free. Check again before publishing.
 - The static demo.
+- Include the font's license (SIL OFL) in the published package.
 - README: usage, one-command install, pnpm steps for a clone, and an accessibility section. The "But, why?" section stays in your own words, with the claims about Postman and Hoppscotch rechecked.
 - Remove `dev` and `saving` once you're happy to lose them.
 - Add it to the portfolio.

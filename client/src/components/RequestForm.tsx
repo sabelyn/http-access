@@ -5,7 +5,7 @@ import type { HeaderRow } from "../fields.ts";
 import { emptyFields, headerInputId } from "../fields.ts";
 import { useRequest } from "../RequestContext.tsx";
 import HeaderFields from "./HeaderFields.tsx";
-import "./RequestForm.css";
+import styles from "./RequestForm.module.css";
 
 interface InputProps {
   id: string;
@@ -89,11 +89,16 @@ export default function RequestForm() {
     );
 
   return (
-    <div id="request">
+    <div>
       <h2>Request</h2>
-      <form ref={form} onSubmit={handleSubmit} onBlur={() => setSubmittedFrom("")}>
-        <div id="main-request">
-          <div>
+      <form
+        ref={form}
+        className={styles.form}
+        onSubmit={handleSubmit}
+        onBlur={() => setSubmittedFrom("")}
+      >
+        <div className={styles.line}>
+          <div className={`${styles.field} ${styles.method}`}>
             <h3>
               <label htmlFor="method">Method</label>
             </h3>
@@ -110,7 +115,7 @@ export default function RequestForm() {
               ))}
             </select>
           </div>
-          <div>
+          <div className={`${styles.field} ${styles.endpoint}`}>
             <h3>
               <label htmlFor="url">Endpoint</label>
             </h3>
@@ -122,7 +127,9 @@ export default function RequestForm() {
             />
             {fieldError("url")}
           </div>
-          <button>Send</button>
+        </div>
+        <div className={styles.actions}>
+          <button className={styles.send}>Send</button>
           <button
             type="button"
             aria-disabled={phase === "idle"}
@@ -132,34 +139,46 @@ export default function RequestForm() {
           </button>
         </div>
         {failed && !failed.field && <p className="error">{failed.message}</p>}
-        <h3>
-          <label htmlFor="body">Request Body</label>
-        </h3>
-        <textarea {...fieldProps("body")} />
-        {fieldError("body")}
+        <div className={styles.field}>
+          <h3>
+            <label htmlFor="body">Request Body</label>
+          </h3>
+          <textarea {...fieldProps("body")} />
+          {fieldError("body")}
+        </div>
         <HeaderFields
           rows={fields.headers}
           onChange={headers => setFields(prev => ({ ...prev, headers }))}
           inputProps={inputProps}
           fieldError={fieldError}
         />
-        <h3>Options</h3>
-        <p>
-          <input
-            type="checkbox"
-            id="follow-redirects"
-            checked={fields.followRedirects}
-            onChange={e =>
-              setFields(prev => ({ ...prev, followRedirects: e.target.checked }))
-            }
-          />
-          <label htmlFor="follow-redirects">Follow redirects</label>
-        </p>
-        <p>
-          <label htmlFor="timeout">Timeout in seconds</label>{" "}
-          <input type="text" inputMode="decimal" {...fieldProps("timeout")} />
-        </p>
-        {fieldError("timeout")}
+        <div className={styles.group}>
+          <h3>Options</h3>
+          <p className={styles.option}>
+            <input
+              type="checkbox"
+              id="follow-redirects"
+              checked={fields.followRedirects}
+              onChange={e =>
+                setFields(prev => ({
+                  ...prev,
+                  followRedirects: e.target.checked,
+                }))
+              }
+            />
+            <label htmlFor="follow-redirects">Follow redirects</label>
+          </p>
+          <p className={styles.option}>
+            <label htmlFor="timeout">Timeout in seconds</label>
+            <input
+              type="text"
+              inputMode="decimal"
+              className={styles.timeout}
+              {...fieldProps("timeout")}
+            />
+          </p>
+          {fieldError("timeout")}
+        </div>
       </form>
     </div>
   );

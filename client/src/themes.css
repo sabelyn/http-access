@@ -1,91 +1,67 @@
-/* ==========
-// Dark Theme
-// ========== */
-
-.dark-theme {
-	background-color: #222222;
-	color: #eeeeee;
-}
-.dark-theme * {
-	border-color: #eeeeee;
-	outline-color: #eeeeee;
-}
-.dark-theme input, .dark-theme textarea, .dark-theme select {
-	background-color: #111111;
-	color: #eeeeee;
-}
-.dark-theme button {
-	background-color: #111111;
-	color: #eeeeee;
-}
-.dark-theme button:hover {
-	background-color: #333333;
+:root {
+  color-scheme: light dark;
+  --control-border: 1px;
+  --page: light-dark(#e9e8ed, #18181b);
+  --field: light-dark(#fbfafc, #111113);
+  --text: light-dark(#18181b, #dad9df);
+  --muted: light-dark(#55525e, #a19ea9);
+  --border: light-dark(#706e78, #85828d);
+  --line: light-dark(#c9c7d0, #47454e);
+  --button: light-dark(#fbfafc, #2a2a2f);
+  --button-hover: light-dark(#dad9df, #36343c);
+  --primary: #8f1d38;
+  --primary-hover: light-dark(#73152b, #a62c4c);
+  --primary-border: light-dark(#8f1d38, #cc6680);
+  --accent: light-dark(#8f1d38, #cc6680);
+  --good: light-dark(#1f7a45, #5fb37c);
+  --moved: light-dark(#8a5a00, #d0a345);
+  --bad: light-dark(#a01535, #f093a6);
 }
 
-/* ==========
-// Light Theme
-// ========== */
-
-.light-theme {
-	background-color: #bbbbbb;
-	color: #222222;
-}
-.light-theme * {
-	border-color: #222222;
-	outline-color: #222222;
-}
-.light-theme input, .light-theme textarea, .light-theme select {
-	background-color: #eeeeee;
-}
-.light-theme button {
-	background-color: #eeeeee;
-}
-.light-theme button:hover {
-	background-color: #aaaaaa;
+:root[data-theme$="light"] {
+  color-scheme: light;
 }
 
-/* ==========
-// High Contrast Dark Theme
-// ========== */
-
-.hc-dark-theme {
-	background-color: black;
-	color: white;
-}
-.hc-dark-theme * {
-	border-color: white;
-	outline-color: white;
-}
-.hc-dark-theme input, .hc-dark-theme textarea, .hc-dark-theme select {
-	background-color: #001100;
-	color: white;
-}
-.hc-dark-theme button {
-	background-color: darkgreen;
-	color: white;
-}
-.hc-dark-theme button:hover {
-	background-color: black;
+:root[data-theme$="dark"] {
+  color-scheme: dark;
 }
 
-/* ==========
-// High Contrast Light Theme
-// ========== */
+:root[data-theme^="high-contrast"] {
+  --control-border: 2px;
+  --page: light-dark(#ffffff, #000000);
+  --field: light-dark(#ffffff, #000000);
+  --text: light-dark(#000000, #ffffff);
+  --muted: light-dark(#333333, #d9d9d9);
+  --border: var(--text);
+  --line: var(--text);
+  --button: light-dark(#ffffff, #000000);
+  --button-hover: light-dark(#dddddd, #333333);
+  --primary: light-dark(#003d00, #005a00);
+  --primary-hover: #000000;
+  --primary-border: var(--text);
+  --accent: var(--text);
+  --good: light-dark(#004d1a, #5dff8f);
+  --moved: light-dark(#5a3a00, #ffd24a);
+  --bad: light-dark(#7a0020, #ff9db0);
+}
 
-.hc-light-theme {
-	background-color: white;
-	color: black;
-}
-.hc-light-theme * {
-	border-color: black;
-	outline-color: black;
-}
-.hc-light-theme input, .hc-light-theme textarea, .hc-light-theme select {
-	background-color: #dddddd;
-}
-.hc-light-theme button {
-	background-color: #dddddd;
-}
-.hc-light-theme button:hover {
-	background-color: white;
+@media (prefers-contrast: more) {
+  :root:not([data-theme]) {
+    --control-border: 2px;
+    --page: light-dark(#ffffff, #000000);
+    --field: light-dark(#ffffff, #000000);
+    --text: light-dark(#000000, #ffffff);
+    --muted: light-dark(#333333, #d9d9d9);
+    --border: var(--text);
+    --line: var(--text);
+    --button: light-dark(#ffffff, #000000);
+    --button-hover: light-dark(#dddddd, #333333);
+    --primary: light-dark(#003d00, #005a00);
+    --primary-hover: #000000;
+    --primary-border: var(--text);
+    --accent: var(--text);
+    --good: light-dark(#004d1a, #5dff8f);
+    --moved: light-dark(#5a3a00, #ffd24a);
+    --bad: light-dark(#7a0020, #ff9db0);
+  }
 }

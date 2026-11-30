@@ -1,0 +1,37 @@
+.response {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.5rem;
+}
+
+.response > h2 {
+  margin-bottom: -0.5rem;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+}
+
+.status {
+  border-left-width: 0.5rem;
+  font-weight: 600;
+}
+
+.status[data-outcome="good"] {
+  border-left-color: var(--good);
+}
+
+.status[data-outcome="moved"] {
+  border-left-color: var(--moved);
+}
+
+.status[data-outcome="bad"] {
+  border-left-color: var(--bad);
+}
+
+.body {
+  height: 24rem;
+}

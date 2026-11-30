@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import type { HeaderPart } from "../../../shared/contract.ts";
 import type { HeaderRow } from "../fields.ts";
 import { headerInputId } from "../fields.ts";
+import styles from "./HeaderFields.module.css";
 import type { FieldErrors } from "./RequestForm.tsx";
 
 interface Props extends FieldErrors {
@@ -48,14 +49,18 @@ export default function HeaderFields({
     );
 
   return (
-    <div role="group" aria-labelledby="headers-heading">
+    <div
+      role="group"
+      aria-labelledby="headers-heading"
+      className={styles.group}
+    >
       <h3 id="headers-heading">Request Headers</h3>
       {rows.map((row, index) => (
-        <div key={row.id} className="header-row">
+        <div key={row.id} className={styles.row}>
           {parts.map(part => {
             const id = headerInputId(row.id, part);
             return (
-              <div key={part}>
+              <div key={part} className={styles.field}>
                 <label htmlFor={id}>
                   Header {part} {index + 1}
                 </label>

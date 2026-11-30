@@ -25,6 +25,13 @@ export function formatDuration(ms: number): string {
   return seconds === "1" ? "1 second" : `${seconds} seconds`;
 }
 
+export function outcomeOf(reply: Reply): "good" | "moved" | "bad" {
+  if (reply.kind === "failure" || reply.status >= 400) {
+    return "bad";
+  }
+  return reply.status >= 300 ? "moved" : "good";
+}
+
 export function summarize(reply: Reply): string {
   if (reply.kind === "failure") {
     return reply.message;

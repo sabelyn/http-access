@@ -5,6 +5,7 @@ import {
   formatDuration,
   formatSize,
   notesFor,
+  outcomeOf,
   summarize,
 } from "../client/src/format.ts";
 import { formatJson } from "../client/src/json.ts";
@@ -183,6 +184,23 @@ describe("summaries", () => {
     [failure("refused", "Connection refused."), "Connection refused."],
   ])("describe the reply: %#", (reply, expected) => {
     expect(summarize(reply)).toBe(expected);
+  });
+
+  test.each([
+    [200, "good"],
+    [204, "good"],
+    [299, "good"],
+    [300, "moved"],
+    [304, "moved"],
+    [399, "moved"],
+    [400, "bad"],
+    [599, "bad"],
+  ])("a %i is %s", (status, expected) => {
+    expect(outcomeOf(makeReply("", null, { status }))).toBe(expected);
+  });
+
+  test("a failure is bad", () => {
+    expect(outcomeOf(failure("refused", "Connection refused."))).toBe("bad");
   });
 
   test("long URLs are cut short", () => {
