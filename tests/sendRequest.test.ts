@@ -230,9 +230,13 @@ describe("request headers", () => {
     const reply = await sendBad({
       method: "POST",
       body: "abc",
-      headers: [[name, value]],
+      headers: [["a", "1"], ["", ""], [name, value]],
     });
-    expect(reply).toMatchObject({ reason: "invalid-header", field: "headers" });
+    expect(reply).toMatchObject({
+      reason: "invalid-header",
+      field: "headers",
+      header: { index: 2 },
+    });
     expect(reply.message.toLowerCase()).toContain(name.toLowerCase());
   });
 
@@ -243,6 +247,11 @@ describe("request headers", () => {
       expect(message).toContain("isn't supported");
     },
   );
+
+  test("skips blank headers", async () => {
+    const { headers } = await sendEcho({ headers: [["", ""], ["x-a", "b"]] });
+    expect(headers["x-a"]).toBe("b");
+  });
 
   test("allows a correct Content-Length", async () => {
     const { body } = await sendEcho({

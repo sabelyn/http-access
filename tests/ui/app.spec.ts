@@ -37,6 +37,8 @@ const test = base.extend<{ target: Target; heard: () => Promise<string[]> }>({
         res.writeHead(204).end();
       } else if (path === "/redirect") {
         res.writeHead(302, { location: "/landed" }).end();
+      } else if (path === "/headers") {
+        res.end(JSON.stringify(req.headers));
       } else if (path === "/long") {
         res.end(JSON.stringify({ a: "x".repeat(20000) }));
       } else if (path === "/png") {
@@ -89,7 +91,10 @@ const ui = (page: Page) => ({
   send: page.getByRole("button", { name: "Send" }),
   cancel: page.getByRole("button", { name: "Cancel" }),
   body: page.getByRole("textbox", { name: "Request Body" }),
-  headers: page.getByRole("textbox", { name: "Request Headers" }),
+  add: page.getByRole("button", { name: "Add Header" }),
+  name: (n: number) => page.getByRole("textbox", { name: `Header name ${n}` }),
+  value: (n: number) => page.getByRole("textbox", { name: `Header value ${n}` }),
+  remove: (n: number) => page.getByRole("button", { name: `Remove header ${n}` }),
   follow: page.getByRole("checkbox", { name: "Follow redirects" }),
   timeout: page.getByRole("textbox", { name: "Timeout in seconds" }),
   status: page.getByRole("textbox", { name: "Status" }),
@@ -161,11 +166,12 @@ test.describe("announcements", () => {
   });
 
   test("don't happen while typing", async ({ page, heard }) => {
-    const { method, url, body, headers } = ui(page);
+    const { method, url, body, add, name } = ui(page);
     await method.selectOption("POST");
     await url.pressSequentially("localhost");
     await body.pressSequentially("{bad");
-    await headers.pressSequentially("nope");
+    await add.click();
+    await name(1).pressSequentially("bad name");
     await url.focus();
     expect(await heard()).toEqual([]);
   });
@@ -174,9 +180,18 @@ test.describe("announcements", () => {
 test.describe("keyboard", () => {
   test("Ctrl+Enter sends once from every field, without moving focus", async ({ page, target }) => {
     const all = ui(page);
+    const { add, name: nameOf, value, remove, ...controls } = all;
     await all.method.selectOption("POST");
     await all.url.fill(target.url);
-    for (const [name, control] of Object.entries(all)) {
+    await add.click();
+    const everything = {
+      ...controls,
+      add,
+      name1: nameOf(1),
+      value1: value(1),
+      remove1: remove(1),
+    };
+    for (const [name, control] of Object.entries(everything)) {
       await control.focus();
       const before = target.hits.length;
       await control.press("Control+Enter");
@@ -221,6 +236,7 @@ test.describe("keyboard", () => {
 
   test("Tab reaches everything in order", async ({ page }) => {
     const all = ui(page);
+    await all.add.click();
     const order = [
       all.theme,
       all.method,
@@ -228,7 +244,10 @@ test.describe("keyboard", () => {
       all.send,
       all.cancel,
       all.body,
-      all.headers,
+      all.name(1),
+      all.value(1),
+      all.remove(1),
+      all.add,
       all.follow,
       all.timeout,
       all.status,
@@ -236,9 +255,10 @@ test.describe("keyboard", () => {
       all.responseHeaders,
       page.getByRole("link", { name: "GitHub" }),
     ];
+    await all.theme.focus();
     for (const control of order) {
-      await page.keyboard.press("Tab");
       await expect(control).toBeFocused();
+      await page.keyboard.press("Tab");
     }
   });
 
@@ -276,24 +296,30 @@ test.describe("keyboard", () => {
 
 test.describe("fields", () => {
   const cases: [
-    field: "url" | "headers" | "timeout",
-    values: { url?: string; headers?: string; timeout?: string },
+    field: "url" | "name" | "value" | "timeout",
+    values: { url?: string; name?: string; value?: string; timeout?: string },
     message: string,
   ][] = [
     ["url", { url: "" }, "Enter a URL."],
     ["url", { url: "ftp://a" }, "Enter an http or https URL."],
     ["url", { url: "http://127.0.0.1:6000" }, "Port 6000 is blocked."],
-    ["headers", { headers: "nope" }, "Line 1 should be"],
-    ["headers", { headers: "Expect: x" }, "isn't supported"],
+    ["name", { name: "bad name" }, "Invalid header name: bad name"],
+    ["name", { name: "", value: "x" }, "Enter a name for header 2."],
+    ["value", { name: "a", value: "☃" }, "Invalid value for a."],
+    ["value", { name: "Host", value: "x" }, "The Host header must match"],
+    ["name", { name: "Expect", value: "x" }, "isn't supported"],
     ["timeout", { timeout: "abc" }, "Enter a timeout"],
   ];
 
   for (const [field, values, message] of cases) {
     test(`tie "${message}" to ${field}`, async ({ page, target, heard }) => {
-      const all = ui(page);
+      const { name, value, ...rest } = ui(page);
+      const all = { ...rest, name: name(2), value: value(2) };
+      await all.add.click();
+      await all.add.click();
       await all.url.fill(target.url);
-      for (const [name, value] of Object.entries(values)) {
-        await all[name as keyof typeof values].fill(value);
+      for (const [key, text] of Object.entries(values)) {
+        await all[key as keyof typeof values].fill(text);
       }
       await all.body.focus();
       await page.keyboard.press("Control+Enter");
@@ -309,7 +335,8 @@ test.describe("fields", () => {
       await expectNoViolations(page);
 
       await all.url.fill(target.url);
-      await all.headers.fill("");
+      await all.name.fill("");
+      await all.value.fill("");
       await all.timeout.fill("30");
       await all.send.press("Enter");
       await expect(all.status).toHaveValue(/^200 OK/);
@@ -317,12 +344,13 @@ test.describe("fields", () => {
     });
   }
 
-  for (const field of ["url", "headers", "timeout"] as const) {
+  for (const field of ["url", "name", "timeout"] as const) {
     test(`an error in ${field} is heard once when focus is there`, async ({ page, target, heard }) => {
       const all = ui(page);
       await all.url.fill(target.url);
-      const control = all[field];
-      await control.fill(field === "url" ? "" : "nope");
+      await all.add.click();
+      const control = field === "name" ? all.name(1) : all[field];
+      await control.fill(field === "url" ? "" : "bad name");
       for (const count of [1, 2]) {
         await control.press("Control+Enter");
         await expect.poll(heard).toHaveLength(count);
@@ -355,15 +383,82 @@ test.describe("fields", () => {
   });
 
   test("keep what was typed after a failure", async ({ page, target }) => {
-    const { url, body, headers, send, status } = ui(page);
+    const { url, body, add, name, value, send, status } = ui(page);
     await url.fill(target.deadUrl);
     await body.fill("a");
-    await headers.fill("b: c");
+    await add.click();
+    await name(1).fill("b");
+    await value(1).fill("c");
     await send.press("Enter");
     await expect(status).not.toHaveValue("");
     await expect(url).toHaveValue(target.deadUrl);
     await expect(body).toHaveValue("a");
-    await expect(headers).toHaveValue("b: c");
+    await expect(name(1)).toHaveValue("b");
+    await expect(value(1)).toHaveValue("c");
+  });
+});
+
+test.describe("headers", () => {
+  const fill = async (page: Page, ...list: [string, string][]) => {
+    const all = ui(page);
+    for (const [i, [name, value]] of list.entries()) {
+      await all.add.press("Enter");
+      await expect(all.name(i + 1)).toBeFocused();
+      await page.keyboard.type(name);
+      await page.keyboard.press("Tab");
+      await page.keyboard.type(value);
+    }
+    return all;
+  };
+
+  test("start empty, in a named group", async ({ page }) => {
+    const group = page.getByRole("group", { name: "Request Headers" });
+    await expect(group.getByRole("textbox")).toHaveCount(0);
+    await expect(group.getByRole("button")).toHaveText("Add Header");
+  });
+
+  test("are sent, skipping blank ones", async ({ page, target }) => {
+    const all = await fill(page, ["X-A", "1:2"], ["", ""], ["X-B", "3"]);
+    await all.url.fill(`${target.url}/headers`);
+    await all.value(3).press("Enter");
+    await expect(all.status).toHaveValue(/^200 OK/);
+    const sent = JSON.parse(await all.responseBody.inputValue());
+    expect(sent).toMatchObject({ "x-a": "1:2", "x-b": "3" });
+  });
+
+  test("move focus to a neighbor when removed, and renumber", async ({ page, heard }) => {
+    const all = await fill(page, ["a", "1"], ["b", "2"], ["c", "3"]);
+    await all.remove(2).press("Enter");
+    await expect(all.name(2)).toBeFocused();
+    await expect(all.name(2)).toHaveValue("c");
+    await expect(all.value(2)).toHaveValue("3");
+    await all.remove(2).press("Enter");
+    await expect(all.name(1)).toBeFocused();
+    await expect(all.name(1)).toHaveValue("a");
+    await all.remove(1).press("Enter");
+    await expect(all.add).toBeFocused();
+    expect(await heard()).toEqual([]);
+  });
+
+  test("keep errors on the right field when others are removed", async ({ page }) => {
+    const all = await fill(page, ["a", "1"], ["bad name", "2"], ["c", "3"]);
+    await all.url.fill("localhost");
+    await all.send.press("Enter");
+    await expect(all.name(2)).toHaveAttribute("aria-invalid", "true");
+    await all.remove(1).press("Enter");
+    await expect(all.name(1)).toHaveAttribute("aria-invalid", "true");
+    await expect(all.name(1)).toHaveAccessibleDescription("Invalid header name: bad name");
+    await expect(page.locator("[aria-invalid]")).toHaveCount(1);
+    await all.remove(1).press("Enter");
+    await expect(page.locator("[aria-invalid], p.error")).toHaveCount(0);
+    await all.add.press("Enter");
+    await expect(page.locator("[aria-invalid], p.error")).toHaveCount(0);
+    expect(await all.name(1).inputValue()).toBe("c");
+  });
+
+  test("pass axe", async ({ page }) => {
+    await fill(page, ["a", "1"], ["b", "2"]);
+    await expectNoViolations(page);
   });
 });
 

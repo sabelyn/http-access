@@ -7,7 +7,6 @@ import {
   notesFor,
   summarize,
 } from "../client/src/format.ts";
-import { parseHeaders } from "../client/src/headers.ts";
 import { formatJson } from "../client/src/json.ts";
 import type { ResponseReply } from "../shared/contract.ts";
 import { failure } from "../shared/contract.ts";
@@ -74,35 +73,6 @@ describe("formatJson", () => {
   test("handles a 5 MB string", () => {
     const text = JSON.stringify(["x\\".repeat(1_700_000)]);
     expect(formatJson(text)?.length).toBe(text.length + 4);
-  });
-});
-
-describe("parseHeaders", () => {
-  test.each([
-    ["", []],
-    [" \n ", []],
-    ["Accept: text/plain", [["Accept", "text/plain"]]],
-    ["a:1\r\n\r\n b : 2 ", [["a", "1"], ["b", "2"]]],
-    ["X-Url: http://a:80/", [["X-Url", "http://a:80/"]]],
-    ["X-Empty:", [["X-Empty", ""]]],
-    ["a: 1\na: 2", [["a", "1"], ["a", "2"]]],
-    ['{"a":"1","b":2,"c":true}', [["a", "1"], ["b", "2"], ["c", "true"]]],
-    ["{}", []],
-  ])("reads %j", (text, expected) => {
-    expect(parseHeaders(text)).toEqual(expected);
-  });
-
-  test.each([
-    ["nope", "Line 1"],
-    ["a: 1\n\nnope", "Line 3"],
-    [": value", "Line 1"],
-    ["{bad", "Invalid JSON"],
-    ['{"a":{}}', "for a."],
-    ['{"a":null}', "for a."],
-  ])("explains what is wrong with %j", (text, expected) => {
-    const result = parseHeaders(text);
-    expect(result).toMatchObject({ kind: "failure", field: "headers" });
-    expect((result as { message: string }).message).toContain(expected);
   });
 });
 
@@ -231,12 +201,43 @@ describe("summaries", () => {
 test.each([
   [{ url: "" }, "url"],
   [{ url: "ftp://a" }, "url"],
-  [{ headers: "nope" }, "headers"],
-  [{ headers: "bad name: x" }, "headers"],
   [{ timeout: "" }, "timeout"],
   [{ timeout: "abc" }, "timeout"],
   [{ timeout: "0" }, "timeout"],
 ])("toRequest catches %j before it is sent", (fields, field) => {
   const request = toRequest({ ...emptyFields, url: "localhost", ...fields });
   expect(request).toMatchObject({ kind: "failure", field });
+});
+
+describe("toRequest headers", () => {
+  const send = (...headers: [string, string][]) =>
+    toRequest({
+      ...emptyFields,
+      url: "localhost",
+      headers: headers.map(([name, value], i) => ({ id: i + 7, name, value })),
+    });
+
+  test("are trimmed, in order, and keep duplicates", () => {
+    expect(send([" a ", " 1 "], ["b", ""], ["a", "2:3"])).toMatchObject({
+      headers: [["a", "1"], ["b", ""], ["a", "2:3"]],
+    });
+  });
+
+  test("can be left blank", () => {
+    expect(send([" ", ""])).toMatchObject({ url: "localhost" });
+  });
+
+  test.each([
+    [["", "x"], "name", "Enter a name for header 3."],
+    [["bad name", "x"], "name", "Invalid header name"],
+    [["a", "☃"], "value", "Invalid value for a."],
+    [["content-length", "5"], "value", "Content-Length should be 0."],
+  ] as const)("errors point at the right part of %j", ([name, value], part, message) => {
+    const result = send(["a", "1"], ["", ""], [name, value]);
+    expect(result).toMatchObject({
+      field: "headers",
+      header: { index: 2, part },
+      message: expect.stringContaining(message),
+    });
+  });
 });

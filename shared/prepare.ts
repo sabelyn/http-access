@@ -1,6 +1,7 @@
 import type { FailureReply, HeaderList, SendRequest } from "./contract.ts";
 import {
   failure,
+  headerFailure,
   maxRequestBytes,
   maxTimeoutMs,
   MEGABYTE,
@@ -101,30 +102,42 @@ export function normalizeUrl(input: string): Result<string> {
   return ok(url.href);
 }
 
+export function findHeader(list: HeaderList, name: string): number {
+  return list.findIndex(header => header[0].toLowerCase() === name);
+}
+
 function buildHeaders(list: HeaderList, bodyLength: number): Result<Headers> {
-  const invalid = (message: string) =>
-    failure("invalid-header", message, "headers");
   const headers = new Headers();
 
-  for (const [name, value] of list) {
+  for (const [index, [name, value]] of list.entries()) {
+    if (!name && !value) {
+      continue;
+    }
+    if (!name) {
+      return headerFailure(
+        `Enter a name for header ${index + 1}.`,
+        index,
+        "name",
+      );
+    }
     try {
       new Headers().append(name, "");
     } catch {
-      return invalid(`Invalid header name: ${name}`);
+      return headerFailure(`Invalid header name: ${name}`, index, "name");
     }
     try {
       headers.append(name, value);
     } catch {
-      return invalid(
-        `Invalid value for ${name}.`,
-      );
+      return headerFailure(`Invalid value for ${name}.`, index, "value");
     }
   }
 
   const contentLength = headers.get("content-length");
   if (contentLength !== null && contentLength !== String(bodyLength)) {
-    return invalid(
+    return headerFailure(
       `Content-Length should be ${bodyLength}.`,
+      findHeader(list, "content-length"),
+      "value",
     );
   }
   return ok(headers);

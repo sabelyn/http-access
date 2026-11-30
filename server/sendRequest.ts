@@ -1,6 +1,11 @@
 import type { Reply, SendRequest } from "../shared/contract.ts";
-import { failure, maxResponseBytes, MEGABYTE } from "../shared/contract.ts";
-import { prepare } from "../shared/prepare.ts";
+import {
+  failure,
+  headerFailure,
+  maxResponseBytes,
+  MEGABYTE,
+} from "../shared/contract.ts";
+import { findHeader, prepare } from "../shared/prepare.ts";
 import { describeFetchError } from "./failures.ts";
 
 const refusedHeaders = ["expect", "keep-alive", "transfer-encoding", "upgrade"];
@@ -17,18 +22,18 @@ export default async function sendRequest(
   const { url, headers, body, notes } = prepared;
   const refused = refusedHeaders.find(name => headers.has(name));
   if (refused) {
-    return failure(
-      "invalid-header",
+    return headerFailure(
       `The ${refused} header isn't supported.`,
-      "headers",
+      findHeader(request.headers, refused),
+      "name",
     );
   }
   const host = headers.get("host");
   if (host !== null && host.toLowerCase() !== new URL(url).host) {
-    return failure(
-      "invalid-header",
+    return headerFailure(
       "The Host header must match the URL.",
-      "headers",
+      findHeader(request.headers, "host"),
+      "value",
     );
   }
   if (headers.has("sec-fetch-mode")) {

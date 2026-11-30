@@ -1,15 +1,31 @@
-import type { ChangeEvent, SubmitEvent } from "react";
+import type { ChangeEvent, ReactNode, SubmitEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import type { RequestField } from "../../../shared/contract.ts";
 import { methods } from "../../../shared/contract.ts";
-import { emptyFields } from "../fields.ts";
+import type { HeaderRow } from "../fields.ts";
+import { emptyFields, headerInputId } from "../fields.ts";
 import { useRequest } from "../RequestContext.tsx";
+import HeaderFields from "./HeaderFields.tsx";
 import "./RequestForm.css";
+
+interface InputProps {
+  id: string;
+  spellCheck: boolean;
+  autoCapitalize: string;
+  autoComplete: string;
+  "aria-invalid": true | undefined;
+  "aria-describedby": string | undefined;
+}
+
+export interface FieldErrors {
+  inputProps: (id: string) => InputProps;
+  fieldError: (id: string) => ReactNode;
+}
 
 export default function RequestForm() {
   const { reply, phase, send, cancel } = useRequest();
   const [fields, setFields] = useState(emptyFields);
   const [submittedFrom, setSubmittedFrom] = useState("");
+  const [submittedRows, setSubmittedRows] = useState<HeaderRow[]>([]);
   const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -36,30 +52,39 @@ export default function RequestForm() {
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmittedFrom(document.activeElement?.id ?? "");
+    setSubmittedRows(fields.headers);
     void send(fields);
   };
 
   const failed = reply?.kind === "failure" ? reply : null;
-  const errorId = (field: RequestField) => `${field}-error`;
-  const fieldProps = (field: RequestField) => {
-    const invalid = failed?.field === field;
-    const described = invalid && submittedFrom !== field;
+  const header = failed?.header;
+  const badRow = header && submittedRows[header.index];
+  const badId =
+    header && badRow ? headerInputId(badRow.id, header.part) : failed?.field;
+  const errorId = (id: string) => `${id}-error`;
+
+  const inputProps = (id: string): InputProps => {
+    const invalid = badId === id;
+    const described = invalid && submittedFrom !== id;
     return {
-      id: field,
-      name: field,
-      value: fields[field],
-      onChange: handleChange,
+      id,
       spellCheck: false,
       autoCapitalize: "off",
       autoComplete: "off",
       "aria-invalid": invalid || undefined,
-      "aria-describedby": described ? errorId(field) : undefined,
+      "aria-describedby": described ? errorId(id) : undefined,
     };
   };
-  const fieldError = (field: RequestField) =>
-    failed?.field === field && (
-      <p id={errorId(field)} className="error">
-        {failed.message}
+  const fieldProps = (field: "url" | "body" | "timeout") => ({
+    ...inputProps(field),
+    name: field,
+    value: fields[field],
+    onChange: handleChange,
+  });
+  const fieldError = (id: string) =>
+    badId === id && (
+      <p id={errorId(id)} className="error">
+        {failed?.message}
       </p>
     );
 
@@ -112,11 +137,12 @@ export default function RequestForm() {
         </h3>
         <textarea {...fieldProps("body")} />
         {fieldError("body")}
-        <h3>
-          <label htmlFor="headers">Request Headers</label>
-        </h3>
-        <textarea {...fieldProps("headers")} />
-        {fieldError("headers")}
+        <HeaderFields
+          rows={fields.headers}
+          onChange={headers => setFields(prev => ({ ...prev, headers }))}
+          inputProps={inputProps}
+          fieldError={fieldError}
+        />
         <h3>Options</h3>
         <p>
           <input

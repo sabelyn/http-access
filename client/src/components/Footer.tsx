@@ -5,10 +5,6 @@ export default function Footer() {
       <ul>
         <li>Press Ctrl+Enter anywhere to send the request.</li>
         <li>
-          Enter one header per line, such as <code>Accept: text/plain</code>, or
-          paste a JSON object.
-        </li>
-        <li>
           The body is sent as JSON unless you add a Content-Type header. GET and
           HEAD requests don't send a body.
         </li>

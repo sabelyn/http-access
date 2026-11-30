@@ -63,11 +63,19 @@ export type FailureReason =
 
 export type RequestField = "url" | "headers" | "body" | "timeout";
 
+export type HeaderPart = "name" | "value";
+
+export interface HeaderLocation {
+  index: number;
+  part: HeaderPart;
+}
+
 export interface FailureReply {
   kind: "failure";
   reason: FailureReason;
   message: string;
   field?: RequestField;
+  header?: HeaderLocation;
 }
 
 export type Reply = ResponseReply | FailureReply;
@@ -78,6 +86,17 @@ export function failure(
   field?: RequestField,
 ): FailureReply {
   return { kind: "failure", reason, message, ...(field && { field }) };
+}
+
+export function headerFailure(
+  message: string,
+  index: number,
+  part: HeaderPart,
+): FailureReply {
+  return {
+    ...failure("invalid-header", message, "headers"),
+    header: { index, part },
+  };
 }
 
 export function parseSendRequest(value: unknown): SendRequest | null {

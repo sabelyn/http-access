@@ -200,7 +200,7 @@ Test every item under "Requests that are sent wrong" and "Security", and each `f
 
 Done when those tests pass.
 
-### Phase 3: Screen reader experience (built, fixing what came up in the NVDA and Firefox listening pass)
+### Phase 3: Screen reader experience (done with NVDA and Firefox, except listening to the new header fields)
 
 - A live region that announces a short result, such as "200 OK, 1.2 KB, 85 milliseconds", or the reason for a failure.
 - Announce "Sending" only if the request takes longer than about half a second.
@@ -211,10 +211,10 @@ Done when those tests pass.
 - Headings contain their labels rather than the other way around, so jumping by heading still works.
 - Errors are tied to their field with `aria-invalid` and `aria-describedby`. These are for things that can't be sent, such as a bad URL or header name.
 - Invalid JSON never blocks Send, and nothing comments on it.
-- Messages are short. No field hints: a Help section covers the header format and the body.
+- Messages are short. No field hints: a Help section covers Ctrl+Enter and the body.
 - An error is heard once, even when focus is in the field it belongs to. Errors in a field stay out of Status.
 - Response text areas wrap, since very long lines make NVDA stop responding.
-- Headers are entered as plain `Name: value` lines, with pasted JSON still accepted.
+- Headers are entered as a name and a value field each, with Remove and Add Header buttons. Adding or removing one moves focus to a sensible place, and a header error is tied to the exact field.
 - Pretty-print JSON by reformatting its tokens rather than parsing it, so numbers, key order, and duplicate keys survive. Show other text as is, and describe binary responses instead of showing them.
 - An empty response says it is empty.
 - Only the latest request may update the response. (Done in phase 2, but needs a UI test.)
@@ -261,7 +261,7 @@ In the order I'd do them:
 7. **Branch:** `master` is now `main`, and work goes straight to it.
 8. **Hosting:** `npx` plus the static demo, and no hosted proxy.
 9. **Redirects:** shown by default, with a "Follow redirects" checkbox.
-10. **Headers field:** `Name: value` lines in one text area.
+10. **Headers:** name and value fields, one pair per header.
 11. **Response text areas:** kept.
 12. **Saved requests:** after the first release.
 13. **Body on GET and HEAD:** sent without it, and the app says so.
