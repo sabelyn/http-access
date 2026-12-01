@@ -2,7 +2,7 @@
 
 This is a simple REST client meant for testing HTTP/S endpoints with JSON payloads.
 
-Most importantly, it is accessible to screen reader users, unlike Postman or Hoppscotch.io (at the time of building this).
+Most importantly, it is accessible to screen reader users, unlike the popular tools (at the time this was originally built, back in 2020-2021).
 
 ## Usage
 
