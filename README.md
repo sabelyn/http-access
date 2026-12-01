@@ -6,7 +6,7 @@ Most importantly, it is accessible to screen reader users, unlike the popular to
 
 ## Usage
 
-This app is very much a work in progress, but can be used to make JSON GET, POST, PUT, PATCH, DELETE, HEAD, and OPTIONS requests.
+This app is simple and limited by design but can be used to make JSON GET, POST, PUT, PATCH, DELETE, HEAD, and OPTIONS requests.
 
 ### Quick Start
 
@@ -50,6 +50,6 @@ HTTP Access trusts the certificates your operating system trusts. To test an HTT
 
 ## But, why?
 
-I am a blind programmer, and while there are a few new options available (Yaak has been the most accessible for me so far), back when I was learning NodeJs and starting my career, clients like Postman and Hopscotch.io were simply not accessible to screen reader users. I built this so I could test APIs - both external and my own. Now, it's more of a portfolio piece that I've worked with Claude Code to update, but it does still work as a super simple option if you don't want all the fancy extras of the bigger clients.
+I am a blind programmer, and while there are a few new options available (Yaak has been the most accessible for me so far), back when I was learning NodeJs and starting my career, clients like Postman and Hoppscotch were simply not accessible to screen reader users. I built this so I could test APIs - both external and my own. Now, it's more of a portfolio piece that I've worked with Claude Code to update, but it does still work as a super simple option if you don't want all the fancy extras of the bigger clients.
 
 ## Happy Coding!
