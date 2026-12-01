@@ -148,7 +148,7 @@ It can't do these, so the app has to say so:
 
 - **Main way:** `npx http-access` (or `pnpm dlx http-access`), which starts the server and opens the browser. That replaces the clone, install, install, build steps, and delivers the simpler install the README hoped for.
 - **From a clone:** `pnpm install`, `pnpm build`, `pnpm start`. Development uses `pnpm dev`.
-- **Portfolio demo:** a static page with no server. Requests go straight from the browser, so it only works with APIs that allow CORS, and it says so. It comes preloaded with a PokeAPI request. This costs nothing to host and can't be abused as a proxy.
+- **From the portfolio:** a link to the repo, with no hosted demo.
 
 ## Phases
 
@@ -234,12 +234,11 @@ Done when every theme meets WCAG AA for text and controls, and AAA for text in t
 
 ### Phase 5: Release
 
-- The `npx` command, with the server compiled to JavaScript. (Built and tested from a local tarball, but not published.) `http-access` returned 404 on npm on November 28, 2026, so the name looks free. Check again before publishing.
-- The static demo.
+- The `npx` command, with the server compiled to JavaScript. (Done: 2.0.0 is on npm.)
 - Include the font's license (SIL OFL) in the published package, and the licenses of the bundled React packages. (Done)
 - README: usage, one-command install, pnpm steps for a clone, and an accessibility section. The "But, why?" section stays in your own words, with the claims about Postman and Hoppscotch rechecked.
 - Remove `dev` and `saving` once you're happy to lose them.
-- Add it to the portfolio.
+- Link to the repo from the portfolio.
 
 ### Phase 6: Extras, if you want them
 
@@ -261,7 +260,7 @@ In the order I'd do them:
 5. **Escape:** no special behavior.
 6. **Invalid JSON:** allowed, and sent as typed.
 7. **Branch:** `master` is now `main`, and work goes straight to it.
-8. **Hosting:** `npx` plus the static demo, and no hosted proxy.
+8. **Hosting:** `npx`, with no hosted copy or demo. Vercel, which will host the portfolio, doesn't allow proxies, and a static demo wouldn't add much.
 9. **Redirects:** shown by default, with a "Follow redirects" checkbox.
 10. **Headers:** name and value fields, one pair per header.
 11. **Response text areas:** kept.
@@ -271,4 +270,4 @@ In the order I'd do them:
 
 ## Smallest version worth linking
 
-Phases 1 to 3, the Send button and contrast fixes from phase 4, and the README. The demo can follow.
+Phases 1 to 3, the Send button and contrast fixes from phase 4, and the README.
