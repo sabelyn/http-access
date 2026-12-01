@@ -2,21 +2,11 @@
 
 This is a simple REST client meant for testing HTTP/S endpoints with JSON payloads.
 
-Most importantly, it is accessible to screen reader users, unlike Postman or Hoppscotch.io (at the present time).
+Most importantly, it is accessible to screen reader users, unlike Postman or Hoppscotch.io (at the time of building this).
 
 ## Usage
 
-This app is very much a work in progress, but can be used to make JSON GET, POST, PUT, PATCH, DELETE, HEAD, and OPTIONS requests. If you are testing a server/API hosted on the web, this app should work online. 
-
-### Online (Remote Servers/APIs Only)
-
-Visit [HTTP Access](https://http-access.herokuapp.com) to use this app remotely. Simply choose your request method, enter your endpoint and any body and/or header information you might need, and click "Send". The status code/text, response body, and response headers will show up under the "Response" section (on the right if you can see, after the request fields if you can't).
-
-**NOTE:** The body is sent exactly as you type it, as JSON unless you set a different Content-Type header.
-
-### Run Locally (Testing Locally run servers)
-
-If you need to test a server you're running on your local machine/network, you'll have to clone this repo and run this app as a full stack application. This is a bit more complicated, but if you're entirely unable to use tools like Postman as I am, the initial setup is worth it for the speed of testing.
+This app is very much a work in progress, but can be used to make JSON GET, POST, PUT, PATCH, DELETE, HEAD, and OPTIONS requests. ### Run Locally (Testing Locally run servers)
 
 #### Requirements
 
@@ -50,6 +40,6 @@ HTTP Access trusts the certificates your operating system trusts. To test an HTT
 
 ## But, why?
 
-Yes, I know Postman already does this and much, much more, and there is currently an open source version of Postman called Hoppschotch that is available on the web. However, I am a blind programmer and have been struggling through my education on the subject of HTTP and full stack JavaScript development because neither of these apps are very friendly to screen readers. Yes, I could try contributing to Hoppscotch, and I still might, but for now, making a very basic app was a much simpler solution for me than trying to sift through someone else's code. I really hope this helps people like myself, and I also hope to expand, improve, and create an application version that doesn't require so many steps to install.
+I am a blind programmer, and while there are a few new options available (Yaak has been the most accessible for me so far), back when I was learning NodeJs and starting my career, clients like Postman and Hopscotch.io were simply not accessible to screen reader users. I built this so I could test APIs - both external and my own. Now, it's more of a portfolio piece that I've worked with Claude Code to update, but it does still work as a super simple option if you don't want all the fancy extras of the bigger clients.
 
 ## Happy Coding!
