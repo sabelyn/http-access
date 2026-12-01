@@ -5,7 +5,11 @@ import { defaultPort, devClientPort } from "./shared/ports.ts";
 export default defineConfig({
   root: "client",
   plugins: [react()],
-  build: { outDir: "../dist/public", emptyOutDir: true },
+  build: {
+    outDir: "../dist/public",
+    emptyOutDir: true,
+    license: { fileName: "licenses.md" },
+  },
   server: {
     port: devClientPort,
     strictPort: true,

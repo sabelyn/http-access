@@ -12,7 +12,7 @@ export default defineConfig({
     { name: "chromium", use: devices["Desktop Chrome"] },
   ],
   webServer: {
-    command: `node dist/server/index.js --port ${port}`,
+    command: `node dist/server/index.js --port ${port} --no-open`,
     url: `http://localhost:${port}`,
   },
 });

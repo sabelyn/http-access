@@ -234,9 +234,9 @@ Done when every theme meets WCAG AA for text and controls, and AAA for text in t
 
 ### Phase 5: Release
 
-- The `npx` command, with the server compiled to JavaScript. `http-access` returned 404 on npm on November 28, 2026, so the name looks free. Check again before publishing.
+- The `npx` command, with the server compiled to JavaScript. (Built and tested from a local tarball, but not published.) `http-access` returned 404 on npm on November 28, 2026, so the name looks free. Check again before publishing.
 - The static demo.
-- Include the font's license (SIL OFL) in the published package.
+- Include the font's license (SIL OFL) in the published package, and the licenses of the bundled React packages. (Done)
 - README: usage, one-command install, pnpm steps for a clone, and an accessibility section. The "But, why?" section stays in your own words, with the claims about Postman and Hoppscotch rechecked.
 - Remove `dev` and `saving` once you're happy to lose them.
 - Add it to the portfolio.

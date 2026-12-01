@@ -6,11 +6,21 @@ Most importantly, it is accessible to screen reader users, unlike Postman or Hop
 
 ## Usage
 
-This app is very much a work in progress, but can be used to make JSON GET, POST, PUT, PATCH, DELETE, HEAD, and OPTIONS requests. ### Run Locally (Testing Locally run servers)
+This app is very much a work in progress, but can be used to make JSON GET, POST, PUT, PATCH, DELETE, HEAD, and OPTIONS requests.
+
+### Quick Start
+
+With Node 24.5 or newer installed, run:
+
+	npx http-access
+
+This starts the app on local port 4780 and opens it in your browser. Press Ctrl+C in the terminal to stop it. To use another port, add `--port` and a number. To keep the browser from opening, add `--no-open`.
+
+### Run from a Clone
 
 #### Requirements
 
-You must have Node 24 or newer installed along with [pnpm](https://pnpm.io/installation). These instructions also assume you have Git installed, but if not, you can ignore the cloning step and simply download the .zip and extract it.
+You must have Node 24.5 or newer installed along with [pnpm](https://pnpm.io/installation). These instructions also assume you have Git installed, but if not, you can ignore the cloning step and simply download the .zip and extract it.
 
 #### Install and Run Locally
 
@@ -30,7 +40,7 @@ You must have Node 24 or newer installed along with [pnpm](https://pnpm.io/insta
 		pnpm build
 		pnpm start
 		
-6. Now you'll have the app running on local port 4780. Open your browser and navigate to <http://localhost:4780/>
+6. Now you'll have the app running on local port 4780, and it should open in your browser. If it doesn't, navigate to <http://localhost:4780/>
 
 And that's it! You should be able to test your locally run servers from this local version of the app. From now on, all you'll need to do is navigate to the http-access folder and run `pnpm start` to boot it up.
 
